@@ -1,0 +1,2 @@
+ALTER TABLE public.profiles DROP CONSTRAINT profiles_batch_check;
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_batch_check CHECK (batch = ANY (ARRAY['PGDM 2026–28','PGDM 2025–27','PGPM 2026–27','FPM/Executive','Faculty/Staff']));
