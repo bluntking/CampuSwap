@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AccessDeniedRouteImport } from './routes/access-denied'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
@@ -20,7 +19,6 @@ import { Route as AuthenticatedAppMarketRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAppModerationRouteImport } from './routes/_authenticated/_app/moderation'
 import { Route as AuthenticatedAppMyListingsRouteImport } from './routes/_authenticated/_app/my-listings'
 import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/_app/profile'
-import { Route as AuthenticatedAppSavedRouteImport } from './routes/_authenticated/_app/saved'
 import { Route as AuthenticatedAppSellRouteImport } from './routes/_authenticated/_app/sell'
 import { Route as AuthenticatedAppWishboardRouteImport } from './routes/_authenticated/_app/wishboard'
 import { Route as AuthenticatedAppListingIdRouteImport } from './routes/_authenticated/_app/listing/$id'
@@ -37,11 +35,6 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AccessDeniedRoute = AccessDeniedRouteImport.update({
   id: '/access-denied',
   path: '/access-denied',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppRouteRoute = AuthenticatedAppRouteRouteImport.update({
@@ -80,11 +73,6 @@ const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
-const AuthenticatedAppSavedRoute = AuthenticatedAppSavedRouteImport.update({
-  id: '/saved',
-  path: '/saved',
-  getParentRoute: () => AuthenticatedAppRouteRoute,
-} as any)
 const AuthenticatedAppSellRoute = AuthenticatedAppSellRouteImport.update({
   id: '/sell',
   path: '/sell',
@@ -106,14 +94,12 @@ const AuthenticatedAppListingIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/access-denied': typeof AccessDeniedRoute
-  '/auth': typeof AuthRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin': typeof AuthenticatedAppAdminRoute
   '/market': typeof AuthenticatedAppMarketRoute
   '/moderation': typeof AuthenticatedAppModerationRoute
   '/my-listings': typeof AuthenticatedAppMyListingsRoute
   '/profile': typeof AuthenticatedAppProfileRoute
-  '/saved': typeof AuthenticatedAppSavedRoute
   '/sell': typeof AuthenticatedAppSellRoute
   '/wishboard': typeof AuthenticatedAppWishboardRoute
   '/listing/$id': typeof AuthenticatedAppListingIdRoute
@@ -121,14 +107,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/access-denied': typeof AccessDeniedRoute
-  '/auth': typeof AuthRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin': typeof AuthenticatedAppAdminRoute
   '/market': typeof AuthenticatedAppMarketRoute
   '/moderation': typeof AuthenticatedAppModerationRoute
   '/my-listings': typeof AuthenticatedAppMyListingsRoute
   '/profile': typeof AuthenticatedAppProfileRoute
-  '/saved': typeof AuthenticatedAppSavedRoute
   '/sell': typeof AuthenticatedAppSellRoute
   '/wishboard': typeof AuthenticatedAppWishboardRoute
   '/listing/$id': typeof AuthenticatedAppListingIdRoute
@@ -138,7 +122,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/access-denied': typeof AccessDeniedRoute
-  '/auth': typeof AuthRoute
   '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRoute
@@ -146,7 +129,6 @@ export interface FileRoutesById {
   '/_authenticated/_app/moderation': typeof AuthenticatedAppModerationRoute
   '/_authenticated/_app/my-listings': typeof AuthenticatedAppMyListingsRoute
   '/_authenticated/_app/profile': typeof AuthenticatedAppProfileRoute
-  '/_authenticated/_app/saved': typeof AuthenticatedAppSavedRoute
   '/_authenticated/_app/sell': typeof AuthenticatedAppSellRoute
   '/_authenticated/_app/wishboard': typeof AuthenticatedAppWishboardRoute
   '/_authenticated/_app/listing/$id': typeof AuthenticatedAppListingIdRoute
@@ -156,14 +138,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/access-denied'
-    | '/auth'
     | '/onboarding'
     | '/admin'
     | '/market'
     | '/moderation'
     | '/my-listings'
     | '/profile'
-    | '/saved'
     | '/sell'
     | '/wishboard'
     | '/listing/$id'
@@ -171,14 +151,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/access-denied'
-    | '/auth'
     | '/onboarding'
     | '/admin'
     | '/market'
     | '/moderation'
     | '/my-listings'
     | '/profile'
-    | '/saved'
     | '/sell'
     | '/wishboard'
     | '/listing/$id'
@@ -187,7 +165,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/access-denied'
-    | '/auth'
     | '/_authenticated/_app'
     | '/_authenticated/onboarding'
     | '/_authenticated/_app/admin'
@@ -195,7 +172,6 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/moderation'
     | '/_authenticated/_app/my-listings'
     | '/_authenticated/_app/profile'
-    | '/_authenticated/_app/saved'
     | '/_authenticated/_app/sell'
     | '/_authenticated/_app/wishboard'
     | '/_authenticated/_app/listing/$id'
@@ -205,7 +181,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AccessDeniedRoute: typeof AccessDeniedRoute
-  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -229,13 +204,6 @@ declare module '@tanstack/react-router' {
       path: '/access-denied'
       fullPath: '/access-denied'
       preLoaderRoute: typeof AccessDeniedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_app': {
@@ -287,13 +255,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppProfileRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
-    '/_authenticated/_app/saved': {
-      id: '/_authenticated/_app/saved'
-      path: '/saved'
-      fullPath: '/saved'
-      preLoaderRoute: typeof AuthenticatedAppSavedRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
     '/_authenticated/_app/sell': {
       id: '/_authenticated/_app/sell'
       path: '/sell'
@@ -324,7 +285,6 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppModerationRoute: typeof AuthenticatedAppModerationRoute
   AuthenticatedAppMyListingsRoute: typeof AuthenticatedAppMyListingsRoute
   AuthenticatedAppProfileRoute: typeof AuthenticatedAppProfileRoute
-  AuthenticatedAppSavedRoute: typeof AuthenticatedAppSavedRoute
   AuthenticatedAppSellRoute: typeof AuthenticatedAppSellRoute
   AuthenticatedAppWishboardRoute: typeof AuthenticatedAppWishboardRoute
   AuthenticatedAppListingIdRoute: typeof AuthenticatedAppListingIdRoute
@@ -336,7 +296,6 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppModerationRoute: AuthenticatedAppModerationRoute,
   AuthenticatedAppMyListingsRoute: AuthenticatedAppMyListingsRoute,
   AuthenticatedAppProfileRoute: AuthenticatedAppProfileRoute,
-  AuthenticatedAppSavedRoute: AuthenticatedAppSavedRoute,
   AuthenticatedAppSellRoute: AuthenticatedAppSellRoute,
   AuthenticatedAppWishboardRoute: AuthenticatedAppWishboardRoute,
   AuthenticatedAppListingIdRoute: AuthenticatedAppListingIdRoute,
@@ -364,7 +323,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AccessDeniedRoute: AccessDeniedRoute,
-  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

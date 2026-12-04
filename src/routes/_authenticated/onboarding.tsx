@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
   }),
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
-    if (!me) throw redirect({ to: "/auth" });
+    if (!me) throw redirect({ to: "/" });
     if (!isCampusEmail(me.user.email)) throw redirect({ to: "/access-denied" });
     if (me.profile) throw redirect({ to: "/market" });
   },
@@ -59,12 +59,14 @@ function Onboarding() {
     <div className="flex min-h-screen items-center justify-center bg-background px-5 py-12">
       <div className="w-full max-w-md animate-fade-up">
         <Logo />
-        <div className="mt-8 rounded-3xl border bg-card p-7 shadow-lift">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-teal">
-            <BadgeCheck className="size-4" /> {me.user.email}
+        <div className="mt-8 rounded-[10px] border border-border bg-card p-7">
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-secondary px-2.5 py-1 font-mono text-xs font-medium text-muted-foreground">
+            <BadgeCheck className="size-3.5 text-primary" /> {me.user.email}
           </span>
-          <h1 className="mt-4 text-2xl font-bold">Complete your profile</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h1 className="mt-4 font-display text-3xl font-normal tracking-tight">
+            Complete your profile
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
             We'll use this to fill in your listings automatically. That's all we ask — no hostel
             room, no payment info.
           </p>

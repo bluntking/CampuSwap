@@ -8,7 +8,7 @@ import { isCampusEmail } from "@/lib/campus";
 export const Route = createFileRoute("/_authenticated/_app")({
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
-    if (!me) throw redirect({ to: "/auth" });
+    if (!me) throw redirect({ to: "/" });
     if (!isCampusEmail(me.user.email)) throw redirect({ to: "/access-denied" });
     if (!me.profile) throw redirect({ to: "/onboarding" });
     return { me };

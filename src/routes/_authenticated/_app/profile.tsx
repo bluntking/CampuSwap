@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   BarChart3,
-  Bookmark,
   ChevronRight,
   LayoutList,
   LogOut,
@@ -59,70 +58,67 @@ function ProfilePage() {
 
   async function signOut() {
     await signOutEverywhere(qc);
-    navigate({ to: "/auth", replace: true });
+    navigate({ to: "/", replace: true });
   }
 
   const row =
-    "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors hover:bg-accent";
+    "flex items-center gap-3 px-4 py-3.5 text-sm font-medium transition-colors hover:bg-muted/60 active:scale-[0.99]";
 
   return (
     <div className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-[1fr_1.2fr]">
       <div className="space-y-4">
-        <div className="relative overflow-hidden rounded-3xl bg-hero p-6 text-on-navy">
-          <div className="absolute inset-0 grid-pattern opacity-50" />
-          <div className="relative flex items-center gap-4">
-            <Avatar className="size-16 border-2 border-on-navy/30">
+        <div className="rounded-xl border border-border bg-card p-6">
+          <div className="flex items-center gap-4">
+            <Avatar className="size-16 border border-border">
               {me.user.avatar && (
                 <AvatarImage src={me.user.avatar} alt="" referrerPolicy="no-referrer" />
               )}
-              <AvatarFallback className="bg-teal text-lg font-bold text-teal-foreground">
+              <AvatarFallback className="bg-primary font-display text-xl font-normal text-primary-foreground">
                 {initials(me.profile.full_name)}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <h1 className="truncate text-2xl font-bold">{me.profile.full_name}</h1>
-              <p className="text-sm text-on-navy-muted">{me.profile.batch}</p>
+              <h1 className="truncate font-display text-3xl font-normal tracking-tight text-foreground">
+                {me.profile.full_name}
+              </h1>
+              <p className="font-mono text-xs text-muted-foreground">{me.profile.batch}</p>
             </div>
           </div>
-          <div className="relative mt-5 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap gap-2">
             <VerifiedBadge />
             {me.roles.includes("admin") && <Badge variant="role">Administrator</Badge>}
             {me.roles.includes("moderator") && <Badge variant="role">Student Council</Badge>}
           </div>
-          <div className="relative mt-4 space-y-1 text-sm text-on-navy-muted">
+          <div className="mt-4 space-y-1.5 border-t border-border pt-4 font-mono text-xs tabular-nums text-muted-foreground">
             <p className="flex items-center gap-2">
-              <Mail className="size-4" /> {me.user.email}
+              <Mail className="size-3.5 shrink-0" /> {me.user.email}
             </p>
             <p>WhatsApp {formatPhone(me.profile.whatsapp)}</p>
           </div>
         </div>
 
-        <nav className="rounded-3xl border bg-card p-2 shadow-card">
+        <nav className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           <Link to="/my-listings" className={row}>
-            <LayoutList className="size-5 text-teal" /> My listings
-            <ChevronRight className="ml-auto size-4 text-muted-foreground" />
-          </Link>
-          <Link to="/saved" className={row}>
-            <Bookmark className="size-5 text-teal" /> Saved items
+            <LayoutList className="size-4 text-primary" /> My listings
             <ChevronRight className="ml-auto size-4 text-muted-foreground" />
           </Link>
           {isStaff(me) && (
             <Link to="/moderation" className={row}>
-              <ShieldCheck className="size-5 text-teal" /> Moderation
+              <ShieldCheck className="size-4 text-primary" /> Moderation
               <ChevronRight className="ml-auto size-4 text-muted-foreground" />
             </Link>
           )}
           {isAdmin(me) && (
             <Link to="/admin" className={row}>
-              <BarChart3 className="size-5 text-teal" /> Admin dashboard
+              <BarChart3 className="size-4 text-primary" /> Admin dashboard
               <ChevronRight className="ml-auto size-4 text-muted-foreground" />
             </Link>
           )}
-          <button onClick={toggle} className={`${row} w-full`}>
+          <button onClick={toggle} className={`${row} w-full text-left`}>
             {theme === "dark" ? (
-              <Sun className="size-5 text-teal" />
+              <Sun className="size-4 text-primary" />
             ) : (
-              <Moon className="size-5 text-teal" />
+              <Moon className="size-4 text-primary" />
             )}
             {theme === "dark" ? "Light mode" : "Dark mode"}
           </button>
@@ -137,8 +133,8 @@ function ProfilePage() {
         </Button>
       </div>
 
-      <div className="rounded-3xl border bg-card p-6 shadow-card">
-        <h2 className="text-xl font-bold">Edit profile</h2>
+      <div className="rounded-xl border border-border bg-card p-6">
+        <h2 className="font-display text-2xl font-normal tracking-tight">Edit profile</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Changes update the name and batch on all your posts.
         </p>

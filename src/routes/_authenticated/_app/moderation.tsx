@@ -114,12 +114,15 @@ function Moderation() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="flex items-center gap-2 text-3xl font-bold">
-            <ShieldCheck className="size-7 text-teal" /> Moderation
+          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
+            Student Council Queue
+          </span>
+          <h1 className="mt-1 flex items-center gap-2.5 font-display text-4xl font-normal tracking-tight">
+            <ShieldCheck className="size-7 text-primary" /> Moderation
           </h1>
-          <p className="mt-1 text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Remove spam, prohibited items or inappropriate content. Removed posts are hidden from
             everyone but the owner.
           </p>
@@ -135,22 +138,22 @@ function Moderation() {
         </div>
       </div>
       <Tabs defaultValue="listings">
-        <TabsList className="h-11 rounded-xl">
-          <TabsTrigger value="listings" className="rounded-lg px-4">
+        <TabsList className="h-10 rounded-lg border border-border bg-muted p-1">
+          <TabsTrigger value="listings" className="rounded-md px-4 font-mono text-xs tabular-nums">
             Listings ({listings.length})
           </TabsTrigger>
-          <TabsTrigger value="iso" className="rounded-lg px-4">
+          <TabsTrigger value="iso" className="rounded-md px-4 font-mono text-xs tabular-nums">
             ISO Requests ({isos.length})
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="listings" className="mt-5 space-y-3">
+        <TabsContent value="listings" className="mt-5 space-y-2.5">
           {fl.length === 0 ? (
             <EmptyState icon={ShieldCheck} title="All clear" description="No listings to review." />
           ) : (
             fl.map((l) => (
               <div
                 key={l.id}
-                className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card md:flex-row md:items-center"
+                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 md:flex-row md:items-center"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap gap-1.5">
@@ -160,14 +163,14 @@ function Moderation() {
                   <Link
                     to="/listing/$id"
                     params={{ id: l.id }}
-                    className="mt-1 block truncate font-semibold hover:underline"
+                    className="mt-1.5 block truncate font-display text-xl font-normal leading-snug hover:underline"
                   >
                     {l.title}
                   </Link>
                   <p className="line-clamp-1 text-sm text-muted-foreground">
                     {l.description || "No description"}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
                     {priceLabel(l.deal_type, l.price)} · {l.seller_name} ({l.seller_batch}) ·{" "}
                     {formatPhone(l.whatsapp)} · {format(new Date(l.created_at), "d MMM yyyy")}
                   </p>
@@ -214,7 +217,7 @@ function Moderation() {
             ))
           )}
         </TabsContent>
-        <TabsContent value="iso" className="mt-5 space-y-3">
+        <TabsContent value="iso" className="mt-5 space-y-2.5">
           {fi.length === 0 ? (
             <EmptyState
               tone="amber"
@@ -226,18 +229,20 @@ function Moderation() {
             fi.map((r) => (
               <div
                 key={r.id}
-                className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card md:flex-row md:items-center"
+                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 md:flex-row md:items-center"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap gap-1.5">
                     <UrgencyBadge urgency={r.urgency} />
                     <StatusBadge status={r.status} />
                   </div>
-                  <p className="mt-1 truncate font-semibold">{r.item_name}</p>
+                  <p className="mt-1.5 truncate font-display text-xl font-normal leading-snug">
+                    {r.item_name}
+                  </p>
                   <p className="line-clamp-1 text-sm text-muted-foreground">
                     {r.description || "No description"}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
                     Budget {r.max_budget != null ? formatINR(r.max_budget) : "—"} ·{" "}
                     {r.requester_name} ({r.requester_batch}) ·{" "}
                     {format(new Date(r.created_at), "d MMM yyyy")}

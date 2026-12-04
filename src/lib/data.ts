@@ -1,4 +1,4 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -135,54 +135,6 @@ export const myIsoQuery = (uid: string) =>
           .order("created_at", { ascending: false }),
       ),
   });
-
-export const savedQuery = (uid: string) =>
-  queryOptions({
-    queryKey: ["saved", uid],
-    queryFn: async () =>
-      check(
-        await supabase
-          .from("saved_items")
-          .select("id, listing_id, iso_id, created_at, listing:listings(*), iso:iso_requests(*)")
-          .eq("user_id", uid)
-          .order("created_at", { ascending: false }),
-      ),
-  });
-
-export function useSavedIds(uid: string | undefined) {
-  const q = useQuery({ ...savedQuery(uid ?? ""), enabled: !!uid });
-  const listings = new Set<string>();
-  const isos = new Set<string>();
-  for (const s of q.data ?? []) {
-    if (s.listing_id) listings.add(s.listing_id);
-    if (s.iso_id) isos.add(s.iso_id);
-  }
-  return { listings, isos, isLoading: q.isLoading };
-}
-
-export function useToggleSave(uid: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (args: {
-      listingId?: string | undefined;
-      isoId?: string | undefined;
-      saved: boolean;
-    }) => {
-      if (args.saved) {
-        let q = supabase.from("saved_items").delete().eq("user_id", uid);
-        q = args.listingId ? q.eq("listing_id", args.listingId) : q.eq("iso_id", args.isoId!);
-        const { error } = await q;
-        if (error) throw new Error(error.message);
-      } else {
-        const { error } = await supabase
-          .from("saved_items")
-          .insert({ user_id: uid, listing_id: args.listingId ?? null, iso_id: args.isoId ?? null });
-        if (error && !error.message.includes("duplicate")) throw new Error(error.message);
-      }
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: ["saved", uid] }),
-  });
-}
 
 export type InquiryLogTemplate =
   "availability" | "negotiate" | "claim_freebie" | "custom" | "help_out" | "copy_phone";

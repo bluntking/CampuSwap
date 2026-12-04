@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/app/EmptyState";
 import { IsoCard } from "@/components/iso/IsoCard";
 import { IsoFormDialog } from "@/components/iso/IsoFormDialog";
 import { useIsoMutations } from "@/components/iso/useIsoMutations";
-import { categoriesQuery, isoBoardQuery, useSavedIds } from "@/lib/data";
+import { categoriesQuery, isoBoardQuery } from "@/lib/data";
 import { sortIsoRequests, URGENCIES, type Urgency } from "@/lib/campus";
 import { useMe } from "@/lib/use-me";
 import { cn } from "@/lib/utils";
@@ -39,7 +39,6 @@ function Wishboard() {
   const me = useMe();
   const { data: requests } = useSuspenseQuery(isoBoardQuery);
   const { data: categories } = useSuspenseQuery(categoriesQuery);
-  const saved = useSavedIds(me.user.id);
   const { setStatus, remove } = useIsoMutations();
   const [q, setQ] = useState("");
   const [urgency, setUrgency] = useState<Urgency | null>(null);
@@ -58,27 +57,28 @@ function Wishboard() {
   const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? "Other";
 
   const postBtn = (
-    <Button variant="amber" size="lg">
+    <Button variant="default" size="lg">
       <Plus /> Post a request
     </Button>
   );
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl border border-amber/40 bg-amber-soft p-6 sm:p-8">
-        <div className="absolute -right-10 -top-10 size-48 rounded-full bg-amber/30 blur-3xl" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <section className="border-b border-border pb-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-foreground">
-              <Sparkles className="size-4" /> In Search Of
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
+              <Sparkles className="size-3.5" /> In Search Of · Campus Requests
             </span>
-            <h1 className="mt-1 text-3xl font-bold sm:text-4xl">ISO Wishboard</h1>
-            <p className="mt-1 max-w-lg text-muted-foreground">
+            <h1 className="mt-1.5 font-display text-4xl font-normal tracking-tight text-foreground sm:text-5xl">
+              ISO Wishboard
+            </h1>
+            <p className="mt-2 max-w-lg text-sm text-muted-foreground">
               Can't find it in the marketplace? Ask campus. Got what someone needs? Help out on
               WhatsApp.
             </p>
             {urgentCount > 0 && (
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-urgent px-3 py-1 text-xs font-bold text-card">
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-urgent/30 bg-urgent/10 px-3 py-1 font-mono text-xs font-medium tabular-nums text-urgent">
                 <Flame className="size-3.5" /> {urgentCount} urgent{" "}
                 {urgentCount === 1 ? "request" : "requests"} today
               </p>
@@ -103,23 +103,23 @@ function Wishboard() {
           <button
             onClick={() => setUrgency(null)}
             className={cn(
-              "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold",
+              "shrink-0 rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-transform active:scale-[0.97]",
               urgency === null
-                ? "border-transparent bg-primary text-primary-foreground"
-                : "bg-card text-muted-foreground",
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-muted-foreground hover:text-foreground",
             )}
           >
-            All
+            All ({requests.length})
           </button>
           {URGENCIES.map((u) => (
             <button
               key={u.value}
               onClick={() => setUrgency(urgency === u.value ? null : u.value)}
               className={cn(
-                "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold",
+                "shrink-0 rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-transform active:scale-[0.97]",
                 urgency === u.value
-                  ? "border-amber bg-amber-soft text-amber-foreground"
-                  : "bg-card text-muted-foreground",
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
               {u.short}
@@ -153,7 +153,6 @@ function Wishboard() {
               categoryName={catName(r.category_slug)}
               uid={me.user.id}
               senderName={me.profile.full_name}
-              saved={saved.isos.has(r.id)}
               onStatus={(status) => setStatus.mutate({ id: r.id, status })}
               onDelete={() =>
                 window.confirm("Delete this request? It disappears immediately.") &&

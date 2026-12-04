@@ -1,4 +1,5 @@
-import { Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Store,
@@ -6,7 +7,6 @@ import {
   Plus,
   LayoutList,
   UserRound,
-  Bookmark,
   ShieldCheck,
   BarChart3,
   LogOut,
@@ -38,79 +38,130 @@ export function initials(name: string) {
     .join("");
 }
 
-const desktopLink =
-  "rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
-const desktopActive = { className: "bg-accent text-foreground" };
+interface NavTab {
+  to: "/market" | "/wishboard" | "/my-listings" | "/moderation" | "/admin";
+  label: string;
+}
 
 export function AppShell() {
   const me = useMe();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (l) => l.pathname });
   const { data: settings } = useQuery(settingsQuery);
   const notice = settings?.campus_notice?.trim();
   const staff = isStaff(me);
   const admin = isAdmin(me);
 
+  const navTabs: NavTab[] = [
+    { to: "/market", label: "Marketplace" },
+    { to: "/wishboard", label: "ISO Board" },
+    { to: "/my-listings", label: "My Listings" },
+    ...(staff ? [{ to: "/moderation" as const, label: "Moderation" }] : []),
+    ...(admin ? [{ to: "/admin" as const, label: "Admin" }] : []),
+  ];
+
+  const navRef = useRef<HTMLElement | null>(null);
+  const tabRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [thumb, setThumb] = useState({ left: 0, width: 0, visible: false });
+
+  const syncThumb = useCallback(() => {
+    const activeTab = navTabs.find((t) => pathname === t.to || pathname.startsWith(`${t.to}/`));
+    const el = activeTab ? tabRefs.current[activeTab.to] : null;
+    if (!el) {
+      setThumb((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    const next = { left: el.offsetLeft, width: el.offsetWidth, visible: true };
+    setThumb((prev) =>
+      prev.left === next.left && prev.width === next.width && prev.visible === next.visible
+        ? prev
+        : next,
+    );
+  }, [pathname, staff, admin]);
+
+  useLayoutEffect(() => {
+    syncThumb();
+    const navEl = navRef.current;
+    if (!navEl || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => syncThumb());
+    ro.observe(navEl);
+    for (const tab of navTabs) {
+      const el = tabRefs.current[tab.to];
+      if (el) ro.observe(el);
+    }
+    return () => ro.disconnect();
+  }, [syncThumb]);
+
   async function signOut() {
     await signOutEverywhere(qc);
-    navigate({ to: "/auth", replace: true });
+    navigate({ to: "/", replace: true });
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/92 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3.5 px-4 py-2.5 md:grid md:grid-cols-[auto_1fr_auto] md:px-7">
           <Link to="/market" className="shrink-0" aria-label="CampuSwap home">
             <Logo />
           </Link>
-          <nav className="ml-4 hidden items-center gap-1 md:flex">
-            <Link to="/market" className={desktopLink} activeProps={desktopActive}>
-              Marketplace
-            </Link>
-            <Link to="/wishboard" className={desktopLink} activeProps={desktopActive}>
-              ISO Wishboard
-            </Link>
-            <Link to="/my-listings" className={desktopLink} activeProps={desktopActive}>
-              My Listings
-            </Link>
-            <Link to="/saved" className={desktopLink} activeProps={desktopActive}>
-              Saved
-            </Link>
-            {staff && (
-              <Link to="/moderation" className={desktopLink} activeProps={desktopActive}>
-                Moderation
-              </Link>
-            )}
-            {admin && (
-              <Link to="/admin" className={desktopLink} activeProps={desktopActive}>
-                Admin
-              </Link>
-            )}
-          </nav>
-          <div className="ml-auto flex items-center gap-1.5">
-            <Link to="/saved" className="md:hidden" aria-label="Saved items">
-              <Button variant="ghost" size="icon" asChild>
-                <span>
-                  <Bookmark />
-                </span>
-              </Button>
-            </Link>
+
+          <div className="hidden justify-center md:flex">
+            <nav
+              ref={navRef}
+              aria-label="App sections"
+              className="relative inline-flex items-center gap-0.5 rounded-[9px] border border-border bg-card p-[3px]"
+            >
+              <span
+                aria-hidden="true"
+                className="seg-thumb pointer-events-none absolute top-[3px] bottom-[3px] left-0 rounded-[6px] border border-border bg-secondary"
+                style={{
+                  width: `${thumb.width}px`,
+                  transform: `translateX(${thumb.left}px)`,
+                  opacity: thumb.visible ? 1 : 0,
+                  transition:
+                    "transform 340ms var(--spring, cubic-bezier(0.22, 1, 0.36, 1)), width 300ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), opacity 150ms ease",
+                }}
+              />
+              {navTabs.map((tab) => {
+                const isActive = pathname === tab.to || pathname.startsWith(`${tab.to}/`);
+                return (
+                  <Link
+                    key={tab.to}
+                    to={tab.to}
+                    ref={(el) => {
+                      tabRefs.current[tab.to] = el;
+                    }}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "relative z-10 inline-flex min-h-9 items-center whitespace-nowrap px-3.5 text-[0.84rem] font-medium transition-colors duration-150",
+                      isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {tab.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="flex items-center justify-end gap-2">
             <ThemeToggle />
-            <Button asChild variant="teal" className="hidden md:inline-flex">
+            <Button asChild className="hidden md:inline-flex">
               <Link to="/sell">
-                <Plus /> Post an item
+                <Plus className="size-4" /> Post an item
               </Link>
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger
-                className="ml-1 hidden rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:block"
+                className="hidden rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:block"
                 aria-label="Account menu"
               >
-                <Avatar className="size-9 border-2 border-teal/40">
+                <Avatar className="size-10 border border-border transition-colors hover:border-primary">
                   {me.user.avatar && (
                     <AvatarImage src={me.user.avatar} alt="" referrerPolicy="no-referrer" />
                   )}
-                  <AvatarFallback className="bg-navy text-xs font-bold text-on-navy">
+                  <AvatarFallback className="bg-secondary font-mono text-xs font-semibold text-foreground">
                     {initials(me.profile.full_name)}
                   </AvatarFallback>
                 </Avatar>
@@ -118,7 +169,7 @@ export function AppShell() {
               <DropdownMenuContent align="end" className="w-60">
                 <DropdownMenuLabel>
                   <div className="font-semibold">{me.profile.full_name}</div>
-                  <div className="truncate text-xs font-normal text-muted-foreground">
+                  <div className="truncate font-mono text-xs font-normal text-muted-foreground">
                     {me.user.email}
                   </div>
                 </DropdownMenuLabel>
@@ -131,11 +182,6 @@ export function AppShell() {
                 <DropdownMenuItem asChild>
                   <Link to="/my-listings">
                     <LayoutList /> My listings
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/saved">
-                    <Bookmark /> Saved items
                   </Link>
                 </DropdownMenuItem>
                 {staff && (
@@ -164,34 +210,35 @@ export function AppShell() {
           </div>
         </div>
         {notice && (
-          <div className="border-t bg-amber-soft">
-            <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 text-sm font-medium text-amber-foreground">
-              <Megaphone className="size-4 shrink-0" />
+          <div className="border-t border-border bg-card">
+            <div className="mx-auto flex w-full max-w-[1200px] items-center gap-2 px-4 py-2 text-sm font-medium text-foreground md:px-7">
+              <Megaphone className="size-4 shrink-0 text-primary" />
               <span>{notice}</span>
             </div>
           </div>
         )}
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-32 pt-6 md:pb-16">
+      <main className="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-6 md:px-7 md:pb-16">
         <Outlet />
       </main>
 
-      <MobileNav />
+      <MobileNav staff={staff} admin={admin} />
     </div>
   );
 }
 
-function MobileNav() {
+function MobileNav({ staff, admin }: { staff: boolean; admin: boolean }) {
   const item =
-    "flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground transition-colors";
-  const active = { className: "text-teal" };
+    "flex min-w-[60px] flex-1 shrink-0 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-muted-foreground transition-colors";
+  const active = { className: "text-primary font-semibold" };
+
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 pb-safe backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-safe backdrop-blur-md md:hidden"
       aria-label="Main"
     >
-      <div className="mx-auto flex h-16 max-w-md items-stretch px-2">
+      <div className="mx-auto flex h-16 max-w-lg items-stretch overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Link to="/market" className={item} activeProps={active}>
           <Store className="size-5" />
           Market
@@ -200,15 +247,13 @@ function MobileNav() {
           <Sparkles className="size-5" />
           ISO Board
         </Link>
-        <div className="flex flex-1 items-start justify-center">
+        <div className="flex min-w-[64px] flex-1 shrink-0 items-center justify-center">
           <Link
             to="/sell"
             aria-label="Post an item"
-            className={cn(
-              "-mt-6 flex size-14 items-center justify-center rounded-2xl bg-gradient-teal text-teal-foreground shadow-glow ring-4 ring-background transition-transform active:scale-95",
-            )}
+            className="flex size-11 items-center justify-center rounded-[10px] bg-primary text-primary-foreground transition-transform active:scale-95"
           >
-            <Plus className="size-7" />
+            <Plus className="size-5" />
           </Link>
         </div>
         <Link to="/my-listings" className={item} activeProps={active}>
@@ -219,6 +264,18 @@ function MobileNav() {
           <UserRound className="size-5" />
           Profile
         </Link>
+        {staff && (
+          <Link to="/moderation" className={item} activeProps={active}>
+            <ShieldCheck className="size-5" />
+            Mod
+          </Link>
+        )}
+        {admin && (
+          <Link to="/admin" className={item} activeProps={active}>
+            <BarChart3 className="size-5" />
+            Admin
+          </Link>
+        )}
       </div>
     </nav>
   );

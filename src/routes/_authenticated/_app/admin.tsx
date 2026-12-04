@@ -69,24 +69,29 @@ export const Route = createFileRoute("/_authenticated/_app/admin")({
 function Admin() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-3xl font-bold">
-          <BarChart3 className="size-7 text-teal" /> Admin Dashboard
+      <div className="border-b border-border pb-5">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
+          Operations &amp; Telemetry
+        </span>
+        <h1 className="mt-1 flex items-center gap-2.5 font-display text-4xl font-normal tracking-tight">
+          <BarChart3 className="size-7 text-primary" /> Admin Dashboard
         </h1>
-        <p className="mt-1 text-muted-foreground">Live numbers from CampuSwap's database.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Live numbers from CampuSwap's database.
+        </p>
       </div>
       <Tabs defaultValue="analytics">
-        <TabsList className="h-11 flex-wrap rounded-xl">
-          <TabsTrigger value="analytics" className="rounded-lg px-4">
+        <TabsList className="h-10 flex-wrap rounded-lg border border-border bg-muted p-1">
+          <TabsTrigger value="analytics" className="rounded-md px-4 font-mono text-xs">
             Analytics
           </TabsTrigger>
-          <TabsTrigger value="users" className="rounded-lg px-4">
+          <TabsTrigger value="users" className="rounded-md px-4 font-mono text-xs">
             Users & roles
           </TabsTrigger>
-          <TabsTrigger value="categories" className="rounded-lg px-4">
+          <TabsTrigger value="categories" className="rounded-md px-4 font-mono text-xs">
             Categories
           </TabsTrigger>
-          <TabsTrigger value="settings" className="rounded-lg px-4">
+          <TabsTrigger value="settings" className="rounded-md px-4 font-mono text-xs">
             Settings
           </TabsTrigger>
         </TabsList>
@@ -112,29 +117,31 @@ function Stat({
   label,
   value,
   sub,
-  tone = "teal",
+  tone = "accent",
 }: {
   icon: typeof Store;
   label: string;
   value: string | number;
   sub?: string;
-  tone?: "teal" | "amber" | "freebie" | "urgent" | "whatsapp";
+  tone?: "accent" | "amber" | "freebie" | "urgent" | "whatsapp";
 }) {
   const tones = {
-    teal: "bg-teal-soft text-teal",
+    accent: "bg-primary/10 text-primary",
     amber: "bg-amber-soft text-amber-foreground",
     freebie: "bg-freebie-soft text-freebie",
     urgent: "bg-urgent-soft text-urgent",
     whatsapp: "bg-freebie-soft text-whatsapp",
   };
   return (
-    <div className="rounded-2xl border bg-card p-4 shadow-card">
-      <div className={cn("flex size-10 items-center justify-center rounded-xl", tones[tone])}>
-        <Icon className="size-5" />
+    <div className="rounded-xl border border-border bg-card p-4">
+      <div className={cn("flex size-9 items-center justify-center rounded-lg", tones[tone])}>
+        <Icon className="size-4" />
       </div>
-      <div className="mt-3 font-display text-3xl font-bold">{value}</div>
+      <div className="mt-3 font-mono text-3xl font-medium tabular-nums">{value}</div>
       <div className="text-sm font-semibold">{label}</div>
-      {sub && <div className="mt-0.5 text-xs text-muted-foreground">{sub}</div>}
+      {sub && (
+        <div className="mt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">{sub}</div>
+      )}
     </div>
   );
 }
@@ -199,24 +206,24 @@ function AnalyticsPanel() {
         />
       </div>
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <div className="rounded-3xl border bg-card p-5 shadow-card">
-          <h2 className="font-sans text-base font-bold tracking-normal">Listings by category</h2>
+        <div className="rounded-xl border border-border bg-card p-5">
+          <h2 className="font-display text-2xl font-normal tracking-tight">Listings by category</h2>
           <div className="mt-4 space-y-3">
             {a.by_category.map((c) => (
               <div key={c.name}>
                 <div className="flex justify-between text-sm">
                   <span className="font-medium">{c.name}</span>
-                  <span className="text-muted-foreground">
+                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
                     {c.total} · {c.sold} sold
                   </span>
                 </div>
-                <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-muted">
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="relative h-full rounded-full bg-navy dark:bg-primary"
+                    className="relative h-full rounded-full bg-foreground/25"
                     style={{ width: `${(c.total / max) * 100}%` }}
                   >
                     <div
-                      className="absolute inset-y-0 left-0 rounded-full bg-teal"
+                      className="absolute inset-y-0 left-0 rounded-full bg-primary"
                       style={{ width: c.total ? `${(c.sold / c.total) * 100}%` : 0 }}
                     />
                   </div>
@@ -225,10 +232,14 @@ function AnalyticsPanel() {
             ))}
           </div>
         </div>
-        <div className="flex flex-col justify-center rounded-3xl bg-hero p-6 text-on-navy">
-          <Users className="size-7 text-teal" />
-          <div className="mt-3 font-display text-5xl font-bold">{a.members}</div>
-          <div className="text-on-navy-muted">verified members</div>
+        <div className="flex flex-col justify-center rounded-xl border border-border bg-card p-6">
+          <Users className="size-7 text-primary" />
+          <div className="mt-3 font-mono text-5xl font-medium tabular-nums text-foreground">
+            {a.members}
+          </div>
+          <div className="mt-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            verified members
+          </div>
         </div>
       </div>
     </div>
@@ -268,8 +279,8 @@ function UsersPanel() {
           className="pl-9"
         />
       </div>
-      <div className="overflow-hidden rounded-2xl border bg-card shadow-card">
-        <div className="hidden grid-cols-[2fr_1fr_auto_auto] gap-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold text-muted-foreground md:grid">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="hidden grid-cols-[2fr_1fr_auto_auto] gap-4 border-b border-border bg-muted/50 px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground md:grid">
           <span>Member</span>
           <span>Batch</span>
           <span className="w-28 text-center">Moderator</span>
@@ -361,7 +372,7 @@ function CategoriesPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-2xl border bg-card shadow-card">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
         {categories.map((c) => (
           <CategoryRow
             key={c.slug}
@@ -375,7 +386,7 @@ function CategoriesPanel() {
           e.preventDefault();
           add.mutate();
         }}
-        className="flex flex-col gap-2 rounded-2xl border border-dashed p-4 sm:flex-row"
+        className="flex flex-col gap-2 rounded-xl border border-dashed border-border p-4 sm:flex-row"
       >
         <Input
           value={name}
@@ -398,7 +409,7 @@ function CategoriesPanel() {
             ))}
           </SelectContent>
         </Select>
-        <Button type="submit" variant="teal" disabled={add.isPending}>
+        <Button type="submit" variant="default" disabled={add.isPending}>
           <Plus /> Add
         </Button>
       </form>
@@ -413,8 +424,8 @@ function CategoriesPanel() {
 function CategoryRow({ c, onSave }: { c: Category; onSave: (patch: Partial<Category>) => void }) {
   const [name, setName] = useState(c.name);
   return (
-    <div className="flex flex-wrap items-center gap-3 border-b px-4 py-3 last:border-0">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-teal-soft text-teal">
+    <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 last:border-0">
+      <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
         <CategoryIcon name={c.icon} className="size-4" />
       </span>
       <Input
@@ -451,7 +462,7 @@ function SettingsPanel() {
   });
   return (
     <div className="max-w-2xl space-y-4">
-      <div className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">
+      <div className="space-y-3 rounded-xl border border-border bg-card p-5">
         <Label htmlFor="notice" className="text-base font-bold">
           Campus notice banner
         </Label>
@@ -467,14 +478,14 @@ function SettingsPanel() {
           placeholder="e.g. End-of-term sale week! Freebies drive at Block C on Friday."
         />
         <Button
-          variant="teal"
+          variant="default"
           disabled={save.isPending}
           onClick={() => save.mutate({ key: "campus_notice", value: notice.trim() })}
         >
           {save.isPending && <Loader2 className="animate-spin" />} Save notice
         </Button>
       </div>
-      <div className="flex items-center justify-between gap-4 rounded-2xl border bg-card p-5 shadow-card">
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5">
         <div>
           <Label className="text-base font-bold">Pause new posts</Label>
           <p className="text-sm text-muted-foreground">
@@ -488,7 +499,7 @@ function SettingsPanel() {
           }
         />
       </div>
-      <div className="rounded-2xl border bg-muted/40 p-5 text-sm text-muted-foreground">
+      <div className="rounded-xl border border-border bg-muted/40 p-5 text-sm text-muted-foreground">
         Sign-in is restricted to{" "}
         <span className="font-semibold text-foreground">@greatlakes.edu.in</span> Google accounts.
         This is enforced by the database for every read and write.

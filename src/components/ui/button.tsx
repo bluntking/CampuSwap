@@ -5,31 +5,38 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold cursor-pointer transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[7px] text-sm font-medium cursor-pointer transition-[transform,background-color,border-color,color,opacity] duration-150 ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-card hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline:
-          "border border-input bg-card shadow-sm hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/70",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        teal: "bg-gradient-teal text-teal-foreground shadow-glow hover:brightness-110",
-        whatsapp: "bg-whatsapp text-whatsapp-foreground shadow-card hover:brightness-110",
-        amber: "bg-gradient-amber text-amber-foreground shadow-card hover:brightness-105",
-        hero: "bg-on-navy text-navy shadow-lift hover:bg-on-navy/90",
-        heroOutline: "border border-on-navy/30 text-on-navy hover:bg-on-navy/10",
-        soft: "bg-teal-soft text-accent-foreground hover:bg-teal-soft/70",
+        default:
+          "border border-primary bg-primary text-primary-foreground font-semibold hover:brightness-105",
+        primary:
+          "border border-primary bg-primary text-primary-foreground font-semibold hover:brightness-105",
+        destructive:
+          "border border-destructive bg-destructive text-destructive-foreground font-semibold hover:brightness-105",
+        outline: "border border-hairline-strong bg-surface text-foreground hover:border-foreground",
+        secondary:
+          "border border-hairline bg-secondary text-secondary-foreground hover:border-hairline-strong",
+        ghost: "border border-transparent hover:bg-surface-2 hover:text-foreground",
+        link: "border border-transparent text-primary underline-offset-4 hover:underline",
+        teal: "border border-primary bg-primary text-primary-foreground font-semibold hover:brightness-105",
+        whatsapp:
+          "border border-whatsapp bg-whatsapp text-whatsapp-foreground font-semibold hover:brightness-105",
+        amber:
+          "border border-hairline-strong bg-surface-2 text-foreground hover:border-primary hover:text-primary",
+        hero: "border border-primary bg-primary text-primary-foreground font-semibold hover:brightness-105",
+        heroOutline:
+          "border border-hairline-strong bg-surface text-foreground hover:border-foreground",
+        soft: "border border-primary/25 bg-accent-soft text-primary hover:bg-accent-soft/80",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-lg px-3 text-xs",
-        lg: "h-12 rounded-xl px-6 text-base",
-        xl: "h-14 rounded-2xl px-8 text-base",
+        sm: "h-8 rounded-[6px] px-3 text-xs",
+        lg: "h-12 rounded-[7px] px-6 text-base",
+        xl: "h-12 rounded-[7px] px-7 text-base",
         icon: "h-10 w-10",
-        "icon-sm": "h-8 w-8 rounded-lg",
+        "icon-sm": "h-8 w-8 rounded-[6px]",
       },
     },
     defaultVariants: {

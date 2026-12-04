@@ -1,17 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import {
-  Gift,
-  IndianRupee,
-  Plus,
-  Repeat,
-  Search,
-  SearchX,
-  Store,
-  X,
-  LayoutGrid,
-} from "lucide-react";
+import { Plus, Search, SearchX, Store, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,13 +12,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ListingCard } from "@/components/market/ListingCard";
+import { ListingDetailDialog } from "@/components/market/ListingDetailDialog";
 import { EmptyState } from "@/components/app/EmptyState";
-import { CategoryIcon } from "@/components/app/CategoryIcon";
-import { categoriesQuery, marketQuery, useSavedIds } from "@/lib/data";
+import { categoriesQuery, marketQuery, type Listing } from "@/lib/data";
 import { applyMarketFilters, type QuickFilter, type SortKey } from "@/lib/campus";
 import { useSignedImages } from "@/lib/images";
 import { useMe } from "@/lib/use-me";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/_app/market")({
   head: () => ({
@@ -56,22 +45,22 @@ export const Route = createFileRoute("/_authenticated/_app/market")({
   component: Market,
 });
 
-const QUICK: { value: QuickFilter; label: string; icon: typeof Gift }[] = [
-  { value: "freebies", label: "Freebies", icon: Gift },
-  { value: "under500", label: "Under ₹500", icon: IndianRupee },
-  { value: "rent", label: "Rent", icon: Repeat },
+const QUICK: { value: QuickFilter; label: string }[] = [
+  { value: "freebies", label: "Freebies" },
+  { value: "under500", label: "Under ₹500" },
+  { value: "rent", label: "Rent / Lend" },
 ];
 
 function Market() {
   const me = useMe();
   const { data: listings } = useSuspenseQuery(marketQuery);
   const { data: categories } = useSuspenseQuery(categoriesQuery);
-  const saved = useSavedIds(me.user.id);
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [quick, setQuick] = useState<QuickFilter[]>([]);
   const [sort, setSort] = useState<SortKey>("newest");
+  const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
 
   const results = useMemo(
     () => applyMarketFilters(listings, { query, category, quick, sort }),
@@ -91,101 +80,101 @@ function Market() {
   const toggleQuick = (q: QuickFilter) =>
     setQuick((prev) => (prev.includes(q) ? prev.filter((x) => x !== q) : [...prev, q]));
 
-  const chip =
-    "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition-all";
-  const chipOn = "border-transparent bg-primary text-primary-foreground shadow-card";
-  const chipOff = "bg-card text-muted-foreground hover:bg-accent hover:text-foreground";
-
   return (
-    <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl bg-hero p-6 text-on-navy sm:p-8">
-        <div className="absolute inset-0 grid-pattern opacity-50" />
-        <div className="relative">
-          <p className="text-sm font-semibold text-on-navy-muted">
-            Hi {me.profile.full_name.split(" ")[0]} 👋
-          </p>
-          <h1 className="mt-1 text-3xl font-bold sm:text-4xl">What are you hunting for today?</h1>
-          <div className="relative mt-5 max-w-2xl">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 border-b pb-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search textbooks, kettles, blazers…"
+              placeholder="Search kettles, Kotler, blazers, cycles…"
               aria-label="Search listings"
-              className="h-13 rounded-2xl border-0 bg-card pl-12 pr-10 text-base text-foreground shadow-lift"
+              className="h-10 rounded-[7px] bg-card pl-9 pr-9 text-sm"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
               >
-                <X className="size-4" />
+                <X className="size-3.5" />
               </button>
             )}
           </div>
-        </div>
-      </section>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
-        <button
-          type="button"
-          onClick={() => setCategory(null)}
-          className={cn(chip, category === null ? chipOn : chipOff)}
-        >
-          <LayoutGrid className="size-4" /> All
-        </button>
-        {categories
-          .filter((c) => c.is_active)
-          .map((c) => (
-            <button
-              key={c.slug}
-              type="button"
-              onClick={() => setCategory(category === c.slug ? null : c.slug)}
-              className={cn(chip, category === c.slug ? chipOn : chipOff)}
-            >
-              <CategoryIcon name={c.icon} className="size-4" /> {c.name}
-            </button>
-          ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {QUICK.map((q) => (
-          <button
-            key={q.value}
-            type="button"
-            aria-pressed={quick.includes(q.value)}
-            onClick={() => toggleQuick(q.value)}
-            className={cn(
-              chip,
-              "py-1.5 text-xs",
-              quick.includes(q.value) ? "border-teal bg-teal-soft text-teal" : chipOff,
-            )}
+          <Select
+            value={category ?? "all"}
+            onValueChange={(v) => setCategory(v === "all" ? null : v)}
           >
-            <q.icon className="size-3.5" /> {q.label}
-          </button>
-        ))}
-        <div className="ml-auto flex items-center gap-2">
-          <span className="text-sm text-muted-foreground" aria-live="polite">
-            <span className="font-bold text-foreground">{results.length}</span>{" "}
-            {results.length === 1 ? "listing" : "listings"}
-          </span>
-          {hasFilters && (
-            <Button variant="ghost" size="sm" onClick={clearAll}>
-              <X /> Clear all
-            </Button>
-          )}
+            <SelectTrigger
+              className="h-10 w-full rounded-[7px] bg-card text-sm sm:w-[210px]"
+              aria-label="Category"
+            >
+              <SelectValue placeholder="All categories" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All categories</SelectItem>
+              {categories
+                .filter((c) => c.is_active)
+                .map((c) => (
+                  <SelectItem key={c.slug} value={c.slug}>
+                    {c.name}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+
           <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
-            <SelectTrigger className="h-8 w-[170px] rounded-lg text-xs" aria-label="Sort listings">
+            <SelectTrigger
+              className="h-10 w-full rounded-[7px] bg-card text-sm sm:w-[175px]"
+              aria-label="Sort listings"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="newest">Newest first</SelectItem>
-              <SelectItem value="price_asc">Price: Low to High</SelectItem>
-              <SelectItem value="price_desc">Price: High to Low</SelectItem>
+              <SelectItem value="newest">Newest</SelectItem>
+              <SelectItem value="price_asc">Price: low to high</SelectItem>
+              <SelectItem value="price_desc">Price: high to low</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {QUICK.map((q) => (
+            <button
+              key={q.value}
+              type="button"
+              aria-pressed={quick.includes(q.value)}
+              onClick={() => toggleQuick(q.value)}
+              className="hw-toggle"
+            >
+              <span className="hw-led" aria-hidden="true" />
+              {q.label}
+            </button>
+          ))}
+
+          <div className="ml-auto flex items-center gap-2.5">
+            <span
+              className="font-mono text-xs text-muted-foreground tabular-nums"
+              aria-live="polite"
+            >
+              <span className="font-semibold text-foreground">{results.length}</span>{" "}
+              {results.length === 1 ? "listing" : "listings"}
+            </span>
+            {hasFilters && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearAll}
+                className="h-8 rounded-[7px] px-2.5 font-mono text-xs"
+              >
+                <X className="size-3.5" /> Clear all
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -195,7 +184,7 @@ function Market() {
           title="The marketplace is fresh and empty"
           description="Be the first to list something. That old kettle, last term's case packs, the blazer you wore once — someone needs it."
           action={
-            <Button asChild variant="teal" size="lg">
+            <Button asChild size="lg" className="rounded-[7px]">
               <Link to="/sell">
                 <Plus /> Post the first item
               </Link>
@@ -209,17 +198,17 @@ function Market() {
           description="Try a different keyword or loosen the filters. Or post an ISO request so sellers can find you."
           action={
             <div className="flex flex-wrap justify-center gap-2">
-              <Button variant="outline" onClick={clearAll}>
+              <Button variant="outline" onClick={clearAll} className="rounded-[7px]">
                 Clear filters
               </Button>
-              <Button asChild variant="amber">
+              <Button asChild className="rounded-[7px]">
                 <Link to="/wishboard">Post an ISO request</Link>
               </Button>
             </div>
           }
         />
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {results.map((l, i) => (
             <ListingCard
               key={l.id}
@@ -227,12 +216,22 @@ function Market() {
               index={i}
               imageUrl={l.images[0] ? images[l.images[0]] : undefined}
               categoryName={catName(l.category_slug)}
-              uid={me.user.id}
-              saved={saved.listings.has(l.id)}
+              onSelect={() => setSelectedListing(l)}
             />
           ))}
         </div>
       )}
+
+      <ListingDetailDialog
+        listing={selectedListing}
+        open={selectedListing !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedListing(null);
+        }}
+        categoryName={selectedListing ? catName(selectedListing.category_slug) : ""}
+        uid={me.user.id}
+        senderName={me.profile.full_name}
+      />
     </div>
   );
 }

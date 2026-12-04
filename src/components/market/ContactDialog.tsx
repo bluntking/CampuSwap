@@ -12,7 +12,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 import {
   INQUIRY_TEMPLATES,
   buildWhatsappLink,
@@ -71,9 +70,9 @@ export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props)
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-w-md rounded-3xl">
+      <DialogContent className="max-w-md rounded-xl border bg-card p-6 text-card-foreground">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-display text-xl">
+          <DialogTitle className="flex items-center gap-2 font-serif text-2xl font-normal tracking-tight">
             <MessageCircle className="size-5 text-whatsapp" />
             {listing ? "Chat on WhatsApp" : "Help out on WhatsApp"}
           </DialogTitle>
@@ -84,20 +83,19 @@ export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props)
 
         {listing && (
           <div className="space-y-2">
-            <Label>Pick a message</Label>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <Label className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              Pick a message
+            </Label>
+            <div className="flex flex-wrap gap-2">
               {templates.map((t) => (
                 <button
                   key={t.value}
                   type="button"
+                  aria-pressed={template === t.value}
                   onClick={() => setTemplate(t.value)}
-                  className={cn(
-                    "rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors",
-                    template === t.value
-                      ? "border-teal bg-teal-soft text-foreground"
-                      : "bg-card text-muted-foreground hover:bg-accent",
-                  )}
+                  className="hw-toggle"
                 >
+                  <span className="hw-led" aria-hidden="true" />
                   {t.label}
                 </button>
               ))}
@@ -106,18 +104,23 @@ export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props)
         )}
 
         <div className="space-y-2">
-          <Label htmlFor="wa-msg">Message preview</Label>
+          <Label
+            htmlFor="wa-msg"
+            className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+          >
+            Message preview
+          </Label>
           <Textarea
             id="wa-msg"
             value={message}
             onChange={(e) => setMessage(e.target.value.slice(0, 600))}
             rows={4}
-            className="rounded-xl"
+            className="rounded-[7px] bg-background font-mono text-xs leading-relaxed"
           />
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button asChild variant="whatsapp" size="lg" className="flex-1">
+          <Button asChild variant="whatsapp" size="default" className="flex-1 rounded-[7px]">
             <a
               href={buildWhatsappLink(phone, message)}
               target="_blank"
@@ -130,11 +133,11 @@ export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props)
               <MessageCircle /> Open WhatsApp
             </a>
           </Button>
-          <Button variant="outline" size="lg" onClick={copyPhone}>
+          <Button variant="outline" size="default" onClick={copyPhone} className="rounded-[7px]">
             <Copy /> Copy number
           </Button>
         </div>
-        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+        <p className="flex items-center justify-center gap-1.5 font-mono text-xs text-muted-foreground tabular-nums">
           <Phone className="size-3" /> {formatPhone(phone)}
         </p>
       </DialogContent>

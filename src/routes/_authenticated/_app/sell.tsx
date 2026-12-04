@@ -224,25 +224,31 @@ function ListingForm({
   }
 
   const seg =
-    "flex flex-col items-center gap-1 rounded-2xl border px-2 py-3 text-xs font-semibold transition-all";
+    "flex flex-col items-center gap-1 rounded-lg border px-2 py-3 text-xs font-semibold transition-transform active:scale-[0.98]";
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-3xl font-bold">
-          <PackagePlus className="size-7 text-teal" /> {existing ? "Edit listing" : "Post an item"}
+      <div className="border-b border-border pb-5">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
+          {existing ? "Edit Listing" : "New Listing"}
+        </span>
+        <h1 className="mt-1 flex items-center gap-2.5 font-display text-4xl font-normal tracking-tight">
+          <PackagePlus className="size-7 text-primary" />{" "}
+          {existing ? "Edit listing" : "Post an item"}
         </h1>
-        <p className="mt-1 text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           {existing
             ? "Update the details below."
             : "Takes under a minute. Your name and batch are added automatically."}
         </p>
       </div>
 
-      <section className="space-y-3 rounded-3xl border bg-card p-5 shadow-card">
+      <section className="space-y-3 rounded-xl border border-border bg-card p-5">
         <Label>
           Photos{" "}
-          <span className="font-normal text-muted-foreground">(optional, up to {MAX_PHOTOS})</span>
+          <span className="font-mono text-xs font-normal text-muted-foreground">
+            (optional, up to {MAX_PHOTOS})
+          </span>
         </Label>
         <div className="grid grid-cols-4 gap-2">
           {photos.map((p) => {
@@ -250,14 +256,14 @@ function ListingForm({
             return (
               <div
                 key={p.key}
-                className="relative aspect-square overflow-hidden rounded-xl border bg-muted"
+                className="relative aspect-square overflow-hidden rounded-lg border border-border bg-muted"
               >
                 {src && <img src={src} alt="" className="size-full object-cover" />}
                 <button
                   type="button"
                   aria-label="Remove photo"
                   onClick={() => setPhotos((prev) => prev.filter((x) => x.key !== p.key))}
-                  className="absolute right-1 top-1 rounded-full bg-foreground/70 p-1 text-background"
+                  className="absolute right-1 top-1 rounded-full bg-foreground/80 p-1 text-background transition-transform active:scale-90"
                 >
                   <X className="size-3" />
                 </button>
@@ -268,10 +274,10 @@ function ListingForm({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed text-muted-foreground transition-colors hover:border-teal hover:bg-teal-soft hover:text-teal"
+              className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary active:scale-[0.98]"
             >
               <Camera className="size-6" />
-              <span className="text-[11px] font-semibold">Add photo</span>
+              <span className="font-mono text-[11px] font-medium">Add photo</span>
             </button>
           )}
         </div>
@@ -288,7 +294,7 @@ function ListingForm({
         />
       </section>
 
-      <section className="space-y-5 rounded-3xl border bg-card p-5 shadow-card">
+      <section className="space-y-5 rounded-xl border border-border bg-card p-5">
         <div className="space-y-1.5">
           <Label htmlFor="title">Title</Label>
           <Input
@@ -310,10 +316,10 @@ function ListingForm({
                 type="button"
                 onClick={() => setCategory(c.slug)}
                 className={cn(
-                  "flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-all",
+                  "flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition-transform active:scale-[0.98]",
                   category === c.slug
-                    ? "border-teal bg-teal-soft text-foreground"
-                    : "text-muted-foreground hover:bg-accent",
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border text-muted-foreground hover:bg-muted/60",
                 )}
               >
                 <CategoryIcon name={c.icon} className="size-4 shrink-0" /> {c.name}
@@ -341,8 +347,8 @@ function ListingForm({
                         ? "border-freebie bg-freebie-soft text-freebie"
                         : d.value === "rent"
                           ? "border-rent bg-rent-soft text-rent"
-                          : "border-primary bg-secondary text-foreground"
-                      : "text-muted-foreground hover:bg-accent",
+                          : "border-primary bg-primary/10 text-foreground"
+                      : "border-border text-muted-foreground hover:bg-muted/60",
                   )}
                 >
                   <Icon className="size-5" />
@@ -364,6 +370,7 @@ function ListingForm({
                 inputMode="numeric"
                 min={0}
                 placeholder="0"
+                className="font-mono tabular-nums"
                 value={price}
                 disabled={deal === "freebie"}
                 onChange={(e) => setPrice(e.target.value)}
@@ -389,6 +396,7 @@ function ListingForm({
               inputMode="numeric"
               min={0}
               placeholder="Optional"
+              className="font-mono tabular-nums"
               value={mrp}
               onChange={(e) => setMrp(e.target.value)}
             />
@@ -405,10 +413,10 @@ function ListingForm({
                 type="button"
                 onClick={() => setCondition(c.value)}
                 className={cn(
-                  "rounded-xl border px-2 py-2.5 text-xs font-semibold transition-all",
+                  "rounded-lg border px-2 py-2.5 text-xs font-semibold transition-transform active:scale-[0.98]",
                   condition === c.value
-                    ? "border-teal bg-teal-soft text-foreground"
-                    : "text-muted-foreground hover:bg-accent",
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border text-muted-foreground hover:bg-muted/60",
                 )}
               >
                 {c.label}
@@ -427,19 +435,21 @@ function ListingForm({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
-          <p className="text-right text-[11px] text-muted-foreground">{description.length}/1000</p>
+          <p className="text-right font-mono text-[11px] tabular-nums text-muted-foreground">
+            {description.length}/1000
+          </p>
         </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="wa">WhatsApp number</Label>
           <div className="flex">
-            <span className="inline-flex items-center rounded-l-md border border-r-0 bg-muted px-3 text-sm text-muted-foreground">
+            <span className="inline-flex items-center rounded-l-md border border-r-0 border-border bg-muted px-3 font-mono text-sm text-muted-foreground">
               +91
             </span>
             <Input
               id="wa"
               inputMode="numeric"
-              className="rounded-l-none"
+              className="rounded-l-none font-mono tabular-nums"
               value={whatsapp}
               onChange={(e) => setWhatsapp(normalizeWhatsapp(e.target.value))}
             />
@@ -449,7 +459,13 @@ function ListingForm({
       </section>
 
       <div className="sticky bottom-20 z-10 md:bottom-4">
-        <Button type="submit" variant="teal" size="xl" className="w-full" disabled={save.isPending}>
+        <Button
+          type="submit"
+          variant="default"
+          size="xl"
+          className="w-full"
+          disabled={save.isPending}
+        >
           {save.isPending && <Loader2 className="animate-spin" />}
           {existing ? "Save changes" : "Publish listing"}
         </Button>

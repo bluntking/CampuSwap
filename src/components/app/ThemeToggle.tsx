@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useTheme } from "@/lib/theme";
 
 export function ThemeToggle({
-  variant = "ghost",
+  variant = "outline",
 }: {
   variant?: "ghost" | "heroOutline" | "outline";
 }) {
@@ -14,8 +14,9 @@ export function ThemeToggle({
       size="icon"
       onClick={toggle}
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      className="size-10 rounded-[7px]"
     >
-      {theme === "dark" ? <Sun /> : <Moon />}
+      {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </Button>
   );
 }

@@ -4,15 +4,14 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-navy text-on-navy shadow-card",
+        "relative inline-flex size-[34px] shrink-0 items-center justify-center rounded-[9px] bg-primary text-primary-foreground transition-transform duration-200",
         className,
       )}
       aria-hidden="true"
     >
-      <span className="absolute -bottom-3 -right-3 size-8 rounded-full bg-teal/70 blur-md" />
       <svg
         viewBox="0 0 24 24"
-        className="relative size-[58%]"
+        className="relative size-[56%]"
         fill="none"
         stroke="currentColor"
         strokeWidth={2.6}
@@ -28,17 +27,12 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className, light }: { className?: string; light?: boolean }) {
+export function Logo({ className }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogoMark />
-      <span
-        className={cn(
-          "font-display text-xl font-bold tracking-tight",
-          light ? "text-on-navy" : "text-foreground",
-        )}
-      >
-        Campu<span className="text-teal">Swap</span>
+    <span className={cn("group inline-flex items-center gap-2.5", className)}>
+      <LogoMark className="group-active:scale-90 group-active:-rotate-12" />
+      <span className="font-display text-[1.55rem] font-normal leading-none tracking-[-0.02em] text-foreground">
+        Campu<span className="text-primary">Swap</span>
       </span>
     </span>
   );
