@@ -43,6 +43,21 @@ interface NavTab {
   label: string;
 }
 
+const ROUTE_ORDER = [
+  "/market",
+  "/wishboard",
+  "/my-listings",
+  "/moderation",
+  "/admin",
+  "/sell",
+  "/profile",
+] as const;
+
+function getRouteIndex(path: string) {
+  const idx = ROUTE_ORDER.findIndex((r) => path === r || path.startsWith(`${r}/`));
+  return idx === -1 ? 0 : idx;
+}
+
 export function AppShell() {
   const me = useMe();
   const qc = useQueryClient();
@@ -64,6 +79,17 @@ export function AppShell() {
   const navRef = useRef<HTMLElement | null>(null);
   const tabRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const [thumb, setThumb] = useState({ left: 0, width: 0, visible: false });
+
+  const prevPathRef = useRef(pathname);
+  const dirRef = useRef<"forward" | "backward">("forward");
+  if (prevPathRef.current !== pathname) {
+    const prevIdx = getRouteIndex(prevPathRef.current);
+    const nextIdx = getRouteIndex(pathname);
+    if (nextIdx !== prevIdx) {
+      dirRef.current = nextIdx < prevIdx ? "backward" : "forward";
+    }
+    prevPathRef.current = pathname;
+  }
 
   const syncThumb = useCallback(() => {
     const activeTab = navTabs.find((t) => pathname === t.to || pathname.startsWith(`${t.to}/`));
@@ -220,7 +246,12 @@ export function AppShell() {
       </header>
 
       <main className="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-6 md:px-7 md:pb-16">
-        <Outlet />
+        <div
+          key={pathname}
+          className={dirRef.current === "backward" ? "page-slide-backward" : "page-slide-forward"}
+        >
+          <Outlet />
+        </div>
       </main>
 
       <MobileNav staff={staff} admin={admin} />

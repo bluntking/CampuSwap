@@ -40,7 +40,7 @@ export function EmptyState({
           <Icon className="size-8" />
         </div>
       </div>
-      <h3 className="text-lg font-bold">{title}</h3>
+      <h3 className="font-sans text-lg font-semibold tracking-normal">{title}</h3>
       <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">{description}</p>
       {action && <div className="mt-6">{action}</div>}
     </div>

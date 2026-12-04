@@ -12,7 +12,7 @@ export function ThemeToggle({
     <Button
       variant={variant}
       size="icon"
-      onClick={toggle}
+      onClick={(e) => toggle(e.currentTarget)}
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       className="size-10 rounded-[7px]"
     >
