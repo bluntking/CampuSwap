@@ -166,7 +166,7 @@ function ListingPage() {
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
               {catName}
             </p>
-            <h1 className="mt-1.5 font-display text-3xl font-normal leading-tight tracking-tight sm:text-4xl">
+            <h1 className="mt-1.5 font-display text-3xl font-normal leading-tight tracking-normal sm:text-4xl">
               {listing.title}
             </h1>
             <div className="mt-3 flex flex-wrap items-baseline gap-3">

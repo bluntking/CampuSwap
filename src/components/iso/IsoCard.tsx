@@ -48,7 +48,7 @@ export function IsoCard({
         </div>
       </div>
       <div>
-        <h3 className="font-display text-xl font-normal leading-snug tracking-tight text-foreground">
+        <h3 className="font-display text-xl font-normal leading-snug tracking-normal text-foreground">
           {iso.item_name}
         </h3>
         <div className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">

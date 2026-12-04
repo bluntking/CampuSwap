@@ -61,7 +61,7 @@ function AccessDenied() {
       <div className="mt-10 flex size-14 items-center justify-center rounded-[10px] border border-border bg-card text-primary">
         <ShieldX className="size-7" />
       </div>
-      <h1 className="mt-6 font-display text-4xl font-normal tracking-tight">
+      <h1 className="mt-6 font-display text-4xl font-normal tracking-normal">
         Great Lakes accounts only
       </h1>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">

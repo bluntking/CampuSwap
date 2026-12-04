@@ -54,7 +54,7 @@ export function ListingCard({
 
       <div className="flex min-w-0 flex-col">
         <div className="flex items-start justify-between gap-2.5">
-          <h3 className="line-clamp-2 font-serif text-[1.35rem] font-normal leading-[1.12] tracking-tight text-foreground">
+          <h3 className="line-clamp-2 font-serif text-[1.35rem] font-normal leading-[1.16] tracking-normal text-foreground">
             {listing.title}
           </h3>
           <div className="shrink-0 text-right">

@@ -2,7 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { PageLoader } from "./components/app/PageLoader";
-import { getRouteDirection, readStoredPageTransition } from "./lib/page-transitions";
+import { getRouteDirection, supportsNativeViewTransition } from "./lib/page-transitions";
 
 export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
@@ -44,9 +44,8 @@ export const getRouter = () => {
         cleanupTimer = undefined;
       }
       const useVt =
-        readStoredPageTransition() === "view" &&
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-        typeof document.startViewTransition === "function" &&
+        supportsNativeViewTransition() &&
         !!fromLocation &&
         fromLocation.pathname !== toLocation.pathname;
 

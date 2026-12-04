@@ -84,7 +84,7 @@ function ProfilePage() {
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0">
-                <h2 className="truncate font-display text-3xl font-normal tracking-tight text-foreground">
+                <h2 className="truncate font-display text-3xl font-normal leading-tight tracking-normal text-foreground">
                   {me.profile.full_name}
                 </h2>
                 <p className="font-mono text-xs text-muted-foreground">{me.profile.batch}</p>
@@ -141,7 +141,7 @@ function ProfilePage() {
         </div>
 
         <div className="rounded-xl border border-border bg-card p-6">
-          <h2 className="font-display text-2xl font-normal tracking-tight">Edit profile</h2>
+          <h2 className="font-display text-2xl font-normal tracking-normal">Edit profile</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Changes update the name and batch on all your posts.
           </p>

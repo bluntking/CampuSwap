@@ -97,7 +97,7 @@ function Landing() {
           <span className="inline-flex items-center rounded-[4px] bg-secondary px-2 py-1 font-mono text-xs font-medium text-muted-foreground">
             Verified @greatlakes.edu.in accounts only
           </span>
-          <h1 className="mt-3.5 mb-4 font-display text-[clamp(2.6rem,6vw,4.75rem)] font-normal leading-[0.98] tracking-[-0.025em] text-balance">
+          <h1 className="mt-3.5 mb-4 font-display text-[clamp(2.6rem,6vw,4.75rem)] font-normal leading-[1.02] tracking-normal text-balance">
             Campus essentials, passed down <em className="italic text-primary">room to room.</em>
           </h1>
           <p className="mb-6 max-w-[540px] text-[1.02rem] leading-relaxed text-muted-foreground text-pretty">
@@ -152,18 +152,7 @@ function Landing() {
       <footer className="border-t border-border">
         <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center justify-between gap-3 px-4 py-7 text-sm text-muted-foreground sm:flex-row md:px-7">
           <Logo />
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-            <Link
-              to="/animations"
-              className="inline-flex min-h-[44px] items-center text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:min-h-0"
-            >
-              Motion prototype
-            </Link>
-            <span aria-hidden="true" className="text-border">
-              ·
-            </span>
-            <span>Made for Great Lakes Institute of Management, Chennai.</span>
-          </div>
+          <span>Made for Great Lakes Institute of Management, Chennai.</span>
         </div>
       </footer>
     </div>

@@ -31,7 +31,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("group inline-flex items-center gap-2.5", className)}>
       <LogoMark className="group-active:scale-90 group-active:-rotate-12" />
-      <span className="font-display text-[1.55rem] font-normal leading-none tracking-[-0.02em] text-foreground">
+      <span className="font-display text-[1.55rem] font-normal leading-none tracking-normal text-foreground">
         Campu<span className="text-primary">Swap</span>
       </span>
     </span>

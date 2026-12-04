@@ -71,7 +71,7 @@ export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props)
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="max-w-md rounded-xl border bg-card p-6 text-card-foreground">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-serif text-2xl font-normal tracking-tight">
+          <DialogTitle className="flex items-center gap-2 font-serif text-2xl font-normal tracking-normal">
             <MessageCircle className="size-5 text-whatsapp" />
             {listing ? "Chat on WhatsApp" : "Help out on WhatsApp"}
           </DialogTitle>

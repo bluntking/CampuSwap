@@ -85,7 +85,7 @@ function Admin() {
         <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
           Operations &amp; Telemetry
         </span>
-        <h1 className="mt-1 flex items-center gap-2.5 font-display text-4xl font-normal tracking-tight">
+        <h1 className="mt-1 flex items-center gap-2.5 font-display text-4xl font-normal leading-tight tracking-normal">
           <BarChart3 className="size-7 text-primary" /> Admin Dashboard
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -219,7 +219,9 @@ function AnalyticsPanel() {
       </div>
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="rounded-xl border border-border bg-card p-5">
-          <h2 className="font-display text-2xl font-normal tracking-tight">Listings by category</h2>
+          <h2 className="font-display text-2xl font-normal tracking-normal">
+            Listings by category
+          </h2>
           <div className="mt-4 space-y-3">
             {a.by_category.map((c) => (
               <div key={c.name}>

@@ -115,7 +115,7 @@ function RelistDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md rounded-xl border bg-card p-6 text-card-foreground">
         <DialogHeader>
-          <DialogTitle className="font-serif text-2xl font-normal tracking-tight">
+          <DialogTitle className="font-serif text-2xl font-normal tracking-normal">
             Relist item
           </DialogTitle>
           <DialogDescription>

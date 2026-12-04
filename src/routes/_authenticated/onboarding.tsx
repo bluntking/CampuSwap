@@ -63,7 +63,7 @@ function Onboarding() {
           <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-secondary px-2.5 py-1 font-mono text-xs font-medium text-muted-foreground">
             <BadgeCheck className="size-3.5 text-primary" /> {me.user.email}
           </span>
-          <h1 className="mt-4 font-display text-3xl font-normal tracking-tight">
+          <h1 className="mt-4 font-display text-3xl font-normal tracking-normal">
             Complete your profile
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">

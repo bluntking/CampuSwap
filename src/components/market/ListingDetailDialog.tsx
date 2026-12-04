@@ -112,7 +112,7 @@ export function ListingDetailDialog({
               {CONDITION_LABEL[listing.condition]}
             </Badge>
           </div>
-          <DialogTitle className="pt-1 font-serif text-2xl font-normal leading-tight tracking-tight sm:text-[1.7rem]">
+          <DialogTitle className="pt-1 font-serif text-2xl font-normal leading-tight tracking-normal sm:text-[1.7rem]">
             {listing.title}
           </DialogTitle>
           <DialogDescription className="sr-only">

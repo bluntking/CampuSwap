@@ -31,7 +31,6 @@ import {
   getRouteDirection,
   getRouteIndex,
   supportsNativeViewTransition,
-  usePageTransitionPreset,
 } from "@/lib/page-transitions";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +52,6 @@ export function AppShell() {
   const me = useMe();
   const qc = useQueryClient();
   const pathname = useLocation({ select: (l) => l.pathname });
-  const { preset, getTransitionClass } = usePageTransitionPreset();
   const [logoutOpen, setLogoutOpen] = useState(false);
   const { data: settings } = useQuery(settingsQuery);
   const notice = settings?.campus_notice?.trim();
@@ -243,15 +241,13 @@ export function AppShell() {
       <main className="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-6 md:px-7 md:pb-16">
         <div
           key={pathname}
-          style={
-            preset === "view" && supportsNativeViewTransition()
-              ? { viewTransitionName: "app-page" }
-              : undefined
-          }
+          style={supportsNativeViewTransition() ? { viewTransitionName: "app-page" } : undefined}
           className={
-            preset === "view" && supportsNativeViewTransition()
+            supportsNativeViewTransition()
               ? undefined
-              : getTransitionClass(dirRef.current)
+              : dirRef.current === "backward"
+                ? "page-transition-view-backward"
+                : "page-transition-view-forward"
           }
         >
           <Outlet />

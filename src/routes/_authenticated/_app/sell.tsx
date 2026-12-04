@@ -94,7 +94,9 @@ function SellPage() {
     return (
       <div className="mx-auto max-w-md py-20 text-center">
         <Lock className="mx-auto size-10 text-amber" />
-        <h1 className="mt-4 font-display text-3xl font-normal tracking-tight">Posting is paused</h1>
+        <h1 className="mt-4 font-display text-3xl font-normal tracking-normal">
+          Posting is paused
+        </h1>
         <p className="mt-2 text-muted-foreground">
           The Student Council has temporarily paused new posts. You can still browse and contact
           sellers.
