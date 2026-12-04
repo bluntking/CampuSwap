@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { signInWithGreatLakesGoogle } from "@/lib/auth";
+import { isCampusEmail } from "@/lib/campus";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -53,9 +54,11 @@ function Landing() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSignedIn(isCampusEmail(data.session?.user?.email)));
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSignedIn(!!session);
+      setSignedIn(isCampusEmail(session?.user?.email));
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -149,7 +152,18 @@ function Landing() {
       <footer className="border-t border-border">
         <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center justify-between gap-3 px-4 py-7 text-sm text-muted-foreground sm:flex-row md:px-7">
           <Logo />
-          <span>Made for Great Lakes Institute of Management, Chennai.</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+            <Link
+              to="/animations"
+              className="inline-flex min-h-[44px] items-center text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:min-h-0"
+            >
+              Motion prototype
+            </Link>
+            <span aria-hidden="true" className="text-border">
+              ·
+            </span>
+            <span>Made for Great Lakes Institute of Management, Chennai.</span>
+          </div>
         </div>
       </footer>
     </div>

@@ -1,5 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Store,
@@ -13,6 +13,7 @@ import {
   Megaphone,
 } from "lucide-react";
 import { Logo } from "@/components/app/Logo";
+import { LogoutConfirmDialog } from "@/components/app/LogoutConfirmDialog";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -25,8 +26,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useMe } from "@/lib/use-me";
-import { isAdmin, isStaff, settingsQuery } from "@/lib/data";
-import { signOutEverywhere } from "@/lib/auth";
+import { isAdmin, isStaff, prefetchAppShellData, settingsQuery } from "@/lib/data";
+import {
+  getRouteDirection,
+  getRouteIndex,
+  supportsNativeViewTransition,
+  usePageTransitionPreset,
+} from "@/lib/page-transitions";
 import { cn } from "@/lib/utils";
 
 export function initials(name: string) {
@@ -43,38 +49,31 @@ interface NavTab {
   label: string;
 }
 
-const ROUTE_ORDER = [
-  "/market",
-  "/wishboard",
-  "/my-listings",
-  "/moderation",
-  "/admin",
-  "/sell",
-  "/profile",
-] as const;
-
-function getRouteIndex(path: string) {
-  const idx = ROUTE_ORDER.findIndex((r) => path === r || path.startsWith(`${r}/`));
-  return idx === -1 ? 0 : idx;
-}
-
 export function AppShell() {
   const me = useMe();
   const qc = useQueryClient();
-  const navigate = useNavigate();
   const pathname = useLocation({ select: (l) => l.pathname });
+  const { preset, getTransitionClass } = usePageTransitionPreset();
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const { data: settings } = useQuery(settingsQuery);
   const notice = settings?.campus_notice?.trim();
   const staff = isStaff(me);
   const admin = isAdmin(me);
 
-  const navTabs: NavTab[] = [
-    { to: "/market", label: "Marketplace" },
-    { to: "/wishboard", label: "ISO Board" },
-    { to: "/my-listings", label: "My Listings" },
-    ...(staff ? [{ to: "/moderation" as const, label: "Moderation" }] : []),
-    ...(admin ? [{ to: "/admin" as const, label: "Admin" }] : []),
-  ];
+  const navTabs: NavTab[] = useMemo(
+    () => [
+      { to: "/market", label: "Marketplace" },
+      { to: "/wishboard", label: "ISO Board" },
+      { to: "/my-listings", label: "My Listings" },
+      ...(staff ? [{ to: "/moderation" as const, label: "Moderation" }] : []),
+      ...(admin ? [{ to: "/admin" as const, label: "Admin" }] : []),
+    ],
+    [staff, admin],
+  );
+
+  useEffect(() => {
+    prefetchAppShellData(qc, me.user.id);
+  }, [qc, me.user.id]);
 
   const navRef = useRef<HTMLElement | null>(null);
   const tabRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
@@ -83,10 +82,8 @@ export function AppShell() {
   const prevPathRef = useRef(pathname);
   const dirRef = useRef<"forward" | "backward">("forward");
   if (prevPathRef.current !== pathname) {
-    const prevIdx = getRouteIndex(prevPathRef.current);
-    const nextIdx = getRouteIndex(pathname);
-    if (nextIdx !== prevIdx) {
-      dirRef.current = nextIdx < prevIdx ? "backward" : "forward";
+    if (getRouteIndex(pathname) !== getRouteIndex(prevPathRef.current)) {
+      dirRef.current = getRouteDirection(prevPathRef.current, pathname);
     }
     prevPathRef.current = pathname;
   }
@@ -104,7 +101,7 @@ export function AppShell() {
         ? prev
         : next,
     );
-  }, [pathname, staff, admin]);
+  }, [navTabs, pathname]);
 
   useLayoutEffect(() => {
     syncThumb();
@@ -117,12 +114,7 @@ export function AppShell() {
       if (el) ro.observe(el);
     }
     return () => ro.disconnect();
-  }, [syncThumb]);
-
-  async function signOut() {
-    await signOutEverywhere(qc);
-    navigate({ to: "/", replace: true });
-  }
+  }, [navTabs, syncThumb]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -146,7 +138,7 @@ export function AppShell() {
                   transform: `translateX(${thumb.left}px)`,
                   opacity: thumb.visible ? 1 : 0,
                   transition:
-                    "transform 340ms var(--spring, cubic-bezier(0.22, 1, 0.36, 1)), width 300ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), opacity 150ms ease",
+                    "transform 170ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), width 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), opacity 100ms ease",
                 }}
               />
               {navTabs.map((tab) => {
@@ -226,8 +218,11 @@ export function AppShell() {
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onClick={signOut}
-                  className="text-destructive focus:text-destructive"
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    setLogoutOpen(true);
+                  }}
+                  className="cursor-pointer text-destructive focus:bg-destructive focus:text-destructive-foreground"
                 >
                   <LogOut /> Log out
                 </DropdownMenuItem>
@@ -248,13 +243,23 @@ export function AppShell() {
       <main className="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-6 md:px-7 md:pb-16">
         <div
           key={pathname}
-          className={dirRef.current === "backward" ? "page-slide-backward" : "page-slide-forward"}
+          style={
+            preset === "view" && supportsNativeViewTransition()
+              ? { viewTransitionName: "app-page" }
+              : undefined
+          }
+          className={
+            preset === "view" && supportsNativeViewTransition()
+              ? undefined
+              : getTransitionClass(dirRef.current)
+          }
         >
           <Outlet />
         </div>
       </main>
 
       <MobileNav staff={staff} admin={admin} />
+      <LogoutConfirmDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
     </div>
   );
 }

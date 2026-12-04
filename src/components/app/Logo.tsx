@@ -27,7 +27,7 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className }: { className?: string; light?: boolean }) {
+export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("group inline-flex items-center gap-2.5", className)}>
       <LogoMark className="group-active:scale-90 group-active:-rotate-12" />

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { Plus, Search, SearchX, Store, X } from "lucide-react";
+import { keepPreviousData, useInfiniteQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { Loader2, Plus, Search, SearchX, Store, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +15,7 @@ import { ListingCard } from "@/components/market/ListingCard";
 import { ListingDetailDialog } from "@/components/market/ListingDetailDialog";
 import { EmptyState } from "@/components/app/EmptyState";
 import { PageHeader } from "@/components/app/PageHeader";
-import { categoriesQuery, marketQuery, type Listing } from "@/lib/data";
+import { categoriesQuery, marketInfiniteQuery } from "@/lib/data";
 import { applyMarketFilters, type QuickFilter, type SortKey } from "@/lib/campus";
 import { useSignedImages } from "@/lib/images";
 import { useMe } from "@/lib/use-me";
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/_authenticated/_app/market")({
   }),
   loader: ({ context }) =>
     Promise.all([
-      context.queryClient.ensureQueryData(marketQuery),
+      context.queryClient.ensureInfiniteQueryData(marketInfiniteQuery()),
       context.queryClient.ensureQueryData(categoriesQuery),
     ]),
   component: Market,
@@ -54,14 +54,31 @@ const QUICK: { value: QuickFilter; label: string }[] = [
 
 function Market() {
   const me = useMe();
-  const { data: listings } = useSuspenseQuery(marketQuery);
   const { data: categories } = useSuspenseQuery(categoriesQuery);
 
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [quick, setQuick] = useState<QuickFilter[]>([]);
   const [sort, setSort] = useState<SortKey>("newest");
-  const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query), 200);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const market = useInfiniteQuery({
+    ...marketInfiniteQuery({ query: debouncedQuery, category, quick, sort }),
+    placeholderData: keepPreviousData,
+  });
+
+  const listings = useMemo(() => market.data?.pages.flatMap((p) => p.items) ?? [], [market.data]);
+  const totalCount = market.data?.pages[0]?.totalCount ?? listings.length;
+  const selectedListing = useMemo(
+    () => (selectedId ? (listings.find((l) => l.id === selectedId) ?? null) : null),
+    [listings, selectedId],
+  );
 
   const results = useMemo(
     () => applyMarketFilters(listings, { query, category, quick, sort }),
@@ -167,8 +184,8 @@ function Market() {
               className="font-mono text-xs text-muted-foreground tabular-nums"
               aria-live="polite"
             >
-              <span className="font-semibold text-foreground">{results.length}</span>{" "}
-              {results.length === 1 ? "listing" : "listings"}
+              <span className="font-semibold text-foreground">{totalCount}</span>{" "}
+              {totalCount === 1 ? "listing" : "listings"}
             </span>
             {hasFilters && (
               <Button
@@ -184,7 +201,7 @@ function Market() {
         </div>
       </div>
 
-      {listings.length === 0 ? (
+      {!hasFilters && listings.length === 0 && !market.isPending ? (
         <EmptyState
           icon={Store}
           title="The marketplace is fresh and empty"
@@ -197,7 +214,7 @@ function Market() {
             </Button>
           }
         />
-      ) : results.length === 0 ? (
+      ) : results.length === 0 && !market.isFetching ? (
         <EmptyState
           icon={SearchX}
           title="No matches"
@@ -214,17 +231,31 @@ function Market() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {results.map((l, i) => (
-            <ListingCard
-              key={l.id}
-              listing={l}
-              index={i}
-              imageUrl={l.images[0] ? images[l.images[0]] : undefined}
-              categoryName={catName(l.category_slug)}
-              onSelect={() => setSelectedListing(l)}
-            />
-          ))}
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {results.map((l, i) => (
+              <ListingCard
+                key={l.id}
+                listing={l}
+                index={i}
+                imageUrl={l.images[0] ? images[l.images[0]] : undefined}
+                categoryName={catName(l.category_slug)}
+                onSelect={() => setSelectedId(l.id)}
+              />
+            ))}
+          </div>
+          {market.hasNextPage && (
+            <div className="flex justify-center pt-2">
+              <Button
+                variant="outline"
+                onClick={() => market.fetchNextPage()}
+                disabled={market.isFetchingNextPage}
+              >
+                {market.isFetchingNextPage && <Loader2 className="animate-spin" />} Load more
+                listings
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
@@ -232,7 +263,7 @@ function Market() {
         listing={selectedListing}
         open={selectedListing !== null}
         onOpenChange={(open) => {
-          if (!open) setSelectedListing(null);
+          if (!open) setSelectedId(null);
         }}
         categoryName={selectedListing ? catName(selectedListing.category_slug) : ""}
         uid={me.user.id}

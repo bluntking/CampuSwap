@@ -1,6 +1,12 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3,
   CheckCircle2,
@@ -33,7 +39,7 @@ import {
 } from "@/components/ui/select";
 import { CategoryIcon, CATEGORY_ICON_OPTIONS } from "@/components/app/CategoryIcon";
 import {
-  adminUsersQuery,
+  adminUsersInfiniteQuery,
   analyticsQuery,
   categoriesQuery,
   errorMessage,
@@ -62,7 +68,13 @@ export const Route = createFileRoute("/_authenticated/_app/admin")({
     const me = await context.queryClient.ensureQueryData(meQuery);
     if (!isAdmin(me)) throw redirect({ to: "/market" });
   },
-  loader: ({ context }) => context.queryClient.ensureQueryData(analyticsQuery),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(analyticsQuery),
+      context.queryClient.ensureQueryData(categoriesQuery),
+      context.queryClient.ensureQueryData(settingsQuery),
+      context.queryClient.ensureInfiniteQueryData(adminUsersInfiniteQuery()),
+    ]),
   component: Admin,
 });
 
@@ -249,8 +261,24 @@ function AnalyticsPanel() {
 function UsersPanel() {
   const me = useMe();
   const qc = useQueryClient();
-  const { data: users } = useSuspenseQuery(adminUsersQuery);
   const [q, setQ] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQ(q), 200);
+    return () => window.clearTimeout(timer);
+  }, [q]);
+
+  const usersQuery = useInfiniteQuery({
+    ...adminUsersInfiniteQuery(debouncedQ),
+    placeholderData: keepPreviousData,
+  });
+  const users = useMemo(
+    () => usersQuery.data?.pages.flatMap((p) => p.items) ?? [],
+    [usersQuery.data],
+  );
+  const totalCount = usersQuery.data?.pages[0]?.totalCount ?? users.length;
+
   const toggle = useMutation({
     mutationFn: async ({ userId, role, on }: { userId: string; role: AppRole; on: boolean }) => {
       const { error } = on
@@ -258,9 +286,12 @@ function UsersPanel() {
         : await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", role);
       if (error) throw new Error(error.message);
     },
-    onSuccess: () => {
+    onSuccess: (_d, vars) => {
       toast.success("Role updated");
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
+      if (vars.userId === me.user.id) {
+        qc.invalidateQueries({ queryKey: ["me"] });
+      }
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
@@ -270,14 +301,19 @@ function UsersPanel() {
   );
   return (
     <div className="space-y-4">
-      <div className="relative max-w-sm">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search members"
-          className="pl-9"
-        />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search members"
+            className="pl-9"
+          />
+        </div>
+        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+          Showing {list.length} of {totalCount}
+        </span>
       </div>
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="hidden grid-cols-[2fr_1fr_auto_auto] gap-4 border-b border-border bg-muted/50 px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground md:grid">
@@ -327,6 +363,18 @@ function UsersPanel() {
       <p className="text-xs text-muted-foreground">
         You can't remove your own admin role — ask another admin.
       </p>
+      {usersQuery.hasNextPage && (
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            onClick={() => usersQuery.fetchNextPage()}
+            disabled={usersQuery.isFetchingNextPage}
+          >
+            {usersQuery.isFetchingNextPage && <Loader2 className="animate-spin" />} Load more
+            members
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
@@ -377,6 +425,7 @@ function CategoriesPanel() {
           <CategoryRow
             key={c.slug}
             c={c}
+            pending={update.isPending}
             onSave={(patch) => update.mutate({ slug: c.slug, patch })}
           />
         ))}
@@ -421,8 +470,18 @@ function CategoriesPanel() {
   );
 }
 
-function CategoryRow({ c, onSave }: { c: Category; onSave: (patch: Partial<Category>) => void }) {
+function CategoryRow({
+  c,
+  pending,
+  onSave,
+}: {
+  c: Category;
+  pending: boolean;
+  onSave: (patch: Partial<Category>) => void;
+}) {
   const [name, setName] = useState(c.name);
+  const trimmed = name.trim();
+  const validName = trimmed.length >= 2 && trimmed.length <= 60;
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 last:border-0">
       <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -430,16 +489,27 @@ function CategoryRow({ c, onSave }: { c: Category; onSave: (patch: Partial<Categ
       </span>
       <Input
         value={name}
+        maxLength={60}
+        disabled={pending}
         onChange={(e) => setName(e.target.value)}
         className="h-9 min-w-0 flex-1"
       />
-      {name.trim() !== c.name && (
-        <Button size="sm" onClick={() => onSave({ name: name.trim() })}>
+      {trimmed !== c.name && (
+        <Button
+          size="sm"
+          disabled={pending || !validName}
+          onClick={() => onSave({ name: trimmed })}
+        >
           Save
         </Button>
       )}
       <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        Visible <Switch checked={c.is_active} onCheckedChange={(v) => onSave({ is_active: v })} />
+        Visible{" "}
+        <Switch
+          checked={c.is_active}
+          disabled={pending}
+          onCheckedChange={(v) => onSave({ is_active: v })}
+        />
       </label>
     </div>
   );

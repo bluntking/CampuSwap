@@ -19,5 +19,6 @@ export async function signInWithGreatLakesGoogle() {
 export async function signOutEverywhere(queryClient: QueryClient) {
   await queryClient.cancelQueries();
   queryClient.clear();
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  if (error) throw new Error(error.message);
 }

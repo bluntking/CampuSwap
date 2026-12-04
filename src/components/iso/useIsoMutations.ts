@@ -37,7 +37,6 @@ export function useIsoMutations() {
     onSuccess: () => {
       toast.success("Request deleted");
       qc.invalidateQueries({ queryKey: ["iso"] });
-      qc.invalidateQueries({ queryKey: ["saved"] });
     },
     onError: (e) => toast.error(errorMessage(e)),
   });

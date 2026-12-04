@@ -88,6 +88,8 @@
 
   /* Tactile motion tokens */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --page-transition-scale: 1;
   --spring: linear(
     0,
     0.009,
@@ -252,8 +254,12 @@
   }
   html {
     -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+    max-width: 100%;
   }
   body {
+    overflow-x: clip;
+    max-width: 100%;
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
@@ -338,8 +344,8 @@
 
 @keyframes tilePop {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    opacity: 0.94;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -390,11 +396,11 @@
   }
 }
 
-/* Directional Slide page-change animations */
+/* Directional Slide page-change animations (snappy, immediately visible) */
 @keyframes pageSlideForward {
   from {
-    opacity: 0;
-    transform: translateX(14px);
+    opacity: 0.96;
+    transform: translateX(5px);
   }
   to {
     opacity: 1;
@@ -404,8 +410,8 @@
 
 @keyframes pageSlideBackward {
   from {
-    opacity: 0;
-    transform: translateX(-14px);
+    opacity: 0.96;
+    transform: translateX(-5px);
   }
   to {
     opacity: 1;
@@ -414,11 +420,296 @@
 }
 
 .page-slide-forward {
-  animation: pageSlideForward 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageSlideForward 110ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 .page-slide-backward {
-  animation: pageSlideBackward 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageSlideBackward 110ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Page-change preset library (GPU-only properties, scaled via --page-transition-scale) */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 1. Directional Glide (120ms) */
+@keyframes pageGlideForward {
+  from {
+    opacity: 0.92;
+    transform: translate3d(10px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageGlideBackward {
+  from {
+    opacity: 0.92;
+    transform: translate3d(-10px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-transition-glide-forward {
+  animation: pageGlideForward calc(120ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+}
+
+.page-transition-glide-backward {
+  animation: pageGlideBackward calc(120ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+}
+
+/* 2. Masking Blur Crossfade (190ms) */
+@keyframes pageBlurForward {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate3d(8px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pageBlurBackward {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate3d(-8px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.page-transition-blur-forward {
+  animation: pageBlurForward calc(190ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+}
+
+.page-transition-blur-backward {
+  animation: pageBlurBackward calc(190ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+}
+
+/* 3. Editorial Paper Lift (210ms) */
+@keyframes pageLiftForward {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pageLiftBackward {
+  from {
+    opacity: 0;
+    transform: translate3d(-6px, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.page-transition-lift-forward {
+  animation: pageLiftForward calc(210ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+}
+
+.page-transition-lift-backward {
+  animation: pageLiftBackward calc(210ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+}
+
+/* 4. Tactile Spring Snap (280ms CSS linear() spring with --ease-out fallback) */
+@keyframes pageSpringForward {
+  from {
+    transform: translate3d(18px, 0, 0) scale(0.985);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pageSpringBackward {
+  from {
+    transform: translate3d(-18px, 0, 0) scale(0.985);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.page-transition-spring-forward {
+  animation:
+    pageSpringForward calc(280ms * var(--page-transition-scale, 1)) var(--ease-out) both,
+    pageFadeIn calc(160ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+  animation-timing-function: var(--spring), var(--ease-out);
+}
+
+.page-transition-spring-backward {
+  animation:
+    pageSpringBackward calc(280ms * var(--page-transition-scale, 1)) var(--ease-out) both,
+    pageFadeIn calc(160ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+  animation-timing-function: var(--spring), var(--ease-out);
+}
+
+/* 5. Broadsheet Inset Wipe (220ms) */
+@keyframes pageWipeForward {
+  from {
+    opacity: 0.72;
+    clip-path: inset(0 0 0 100%);
+    transform: translate3d(8px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageWipeBackward {
+  from {
+    opacity: 0.72;
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-8px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-transition-wipe-forward {
+  animation: pageWipeForward calc(220ms * var(--page-transition-scale, 1)) var(--ease-in-out) both;
+}
+
+.page-transition-wipe-backward {
+  animation: pageWipeBackward calc(220ms * var(--page-transition-scale, 1)) var(--ease-in-out) both;
+}
+
+/* 6. Native View Transition (220ms + CSS fallback) */
+@keyframes pageViewFallbackForward {
+  from {
+    opacity: 0;
+    transform: translate3d(10px, 0, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pageViewFallbackBackward {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.page-transition-view-forward {
+  animation: pageViewFallbackForward calc(220ms * var(--page-transition-scale, 1)) var(--ease-out)
+    both;
+}
+
+.page-transition-view-backward {
+  animation: pageViewFallbackBackward calc(220ms * var(--page-transition-scale, 1)) var(--ease-out)
+    both;
+}
+
+@keyframes pageVtOutForward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0);
+  }
+}
+
+@keyframes pageVtInForward {
+  from {
+    opacity: 0;
+    transform: translate3d(14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageVtOutBackward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+}
+
+@keyframes pageVtInBackward {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html.vt-page-swap::view-transition-old(root),
+html.vt-page-swap::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(proto-stage),
+::view-transition-new(proto-stage),
+::view-transition-old(app-page),
+::view-transition-new(app-page) {
+  height: 100%;
+  mix-blend-mode: normal;
+}
+
+html[data-vt-dir="forward"]::view-transition-old(proto-stage),
+html[data-vt-dir="forward"]::view-transition-old(app-page) {
+  animation: pageVtOutForward calc(220ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+}
+
+html[data-vt-dir="forward"]::view-transition-new(proto-stage),
+html[data-vt-dir="forward"]::view-transition-new(app-page) {
+  animation: pageVtInForward calc(220ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+}
+
+html[data-vt-dir="backward"]::view-transition-old(proto-stage),
+html[data-vt-dir="backward"]::view-transition-old(app-page) {
+  animation: pageVtOutBackward calc(220ms * var(--page-transition-scale, 1)) var(--ease-out) both;
+}
+
+html[data-vt-dir="backward"]::view-transition-new(proto-stage),
+html[data-vt-dir="backward"]::view-transition-new(app-page) {
+  animation: pageVtInBackward calc(220ms * var(--page-transition-scale, 1)) var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -428,11 +719,27 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
-  ::view-transition-new(root) {
-    animation: none;
+  ::view-transition-new(root),
+  ::view-transition-old(proto-stage),
+  ::view-transition-new(proto-stage),
+  ::view-transition-old(app-page),
+  ::view-transition-new(app-page) {
+    animation: none !important;
   }
   .page-slide-forward,
-  .page-slide-backward {
-    animation-duration: 0.01ms;
+  .page-slide-backward,
+  .page-transition-glide-forward,
+  .page-transition-glide-backward,
+  .page-transition-blur-forward,
+  .page-transition-blur-backward,
+  .page-transition-lift-forward,
+  .page-transition-lift-backward,
+  .page-transition-spring-forward,
+  .page-transition-spring-backward,
+  .page-transition-wipe-forward,
+  .page-transition-wipe-backward,
+  .page-transition-view-forward,
+  .page-transition-view-backward {
+    animation-duration: 0.01ms !important;
   }
 }

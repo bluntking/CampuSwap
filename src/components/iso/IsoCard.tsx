@@ -30,10 +30,10 @@ export function IsoCard({
   return (
     <article
       className={cn(
-        "relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-card p-4 transition-colors animate-fade-up",
+        "relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-card p-4 transition-colors animate-[tilePop_120ms_cubic-bezier(0.23,1,0.32,1)_both]",
         urgent ? "border-urgent/50" : "border-border",
       )}
-      style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
+      style={{ animationDelay: `${Math.min(index, 4) * 12}ms` }}
     >
       <div
         className={cn("absolute inset-x-0 top-0 h-0.5", urgent ? "bg-urgent" : "bg-primary/60")}

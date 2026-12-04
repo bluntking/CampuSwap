@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ImageOff, LayoutList, Plus, Sparkles } from "lucide-react";
+import { Clock, ImageOff, LayoutList, Plus, Sparkles } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/app/EmptyState";
 import { PageHeader } from "@/components/app/PageHeader";
@@ -12,7 +13,7 @@ import { IsoCard } from "@/components/iso/IsoCard";
 import { IsoFormDialog } from "@/components/iso/IsoFormDialog";
 import { useIsoMutations } from "@/components/iso/useIsoMutations";
 import { categoriesQuery, myIsoQuery, myListingsQuery, type Listing } from "@/lib/data";
-import { priceLabel } from "@/lib/campus";
+import { isListingStale, priceLabel } from "@/lib/campus";
 import { useSignedImages } from "@/lib/images";
 import { useMe } from "@/lib/use-me";
 
@@ -27,6 +28,12 @@ export const Route = createFileRoute("/_authenticated/_app/my-listings")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(myListingsQuery(context.me.user.id)),
+      context.queryClient.ensureQueryData(myIsoQuery(context.me.user.id)),
+      context.queryClient.ensureQueryData(categoriesQuery),
+    ]),
   component: MyListings,
 });
 
@@ -47,14 +54,17 @@ function MyListings() {
   const { setStatus, remove } = useIsoMutations();
   const sortedListings = [...listings].sort(
     (a, b) =>
-      (RANK[a.status] ?? 9) - (RANK[b.status] ?? 9) || b.created_at.localeCompare(a.created_at),
+      (RANK[a.status] ?? 9) - (RANK[b.status] ?? 9) ||
+      Date.parse(b.created_at) - Date.parse(a.created_at),
   );
   const sortedIsos = [...isos].sort(
     (a, b) =>
-      (RANK[a.status] ?? 9) - (RANK[b.status] ?? 9) || b.created_at.localeCompare(a.created_at),
+      (RANK[a.status] ?? 9) - (RANK[b.status] ?? 9) ||
+      Date.parse(b.created_at) - Date.parse(a.created_at),
   );
   const images = useSignedImages(listings.map((l) => l.images[0]).filter(Boolean));
-  const activeCount = listings.filter((l) => l.status === "active").length;
+  const activeCount = listings.filter((l) => l.status === "active" && !isListingStale(l)).length;
+  const staleCount = listings.filter((l) => isListingStale(l)).length;
   const soldCount = listings.filter((l) => l.status === "sold").length;
 
   return (
@@ -62,7 +72,7 @@ function MyListings() {
       <PageHeader
         eyebrow="Personal Ledger"
         title="My Listings"
-        subtitle={`${activeCount} active · ${soldCount} sold · ${isos.filter((i) => i.status === "open").length} open requests`}
+        subtitle={`${activeCount} active${staleCount > 0 ? ` · ${staleCount} expired` : ""} · ${soldCount} sold · ${isos.filter((i) => i.status === "open").length} open requests`}
         action={
           <Button asChild variant="default">
             <Link to="/sell">
@@ -150,9 +160,12 @@ function MyListings() {
 }
 
 function ListingRow({ listing, image }: { listing: Listing; image?: string | undefined }) {
+  const stale = isListingStale(listing);
   return (
     <div
-      className={`flex flex-col gap-3 rounded-xl border border-border bg-card p-3 transition-colors sm:flex-row sm:items-center ${listing.status !== "active" ? "opacity-75" : ""}`}
+      className={`flex flex-col gap-3 rounded-xl border bg-card p-3 transition-colors sm:flex-row sm:items-center ${
+        stale ? "border-primary/40 bg-accent-soft/25" : "border-border"
+      } ${listing.status !== "active" ? "opacity-75" : ""}`}
     >
       <Link
         to="/listing/$id"
@@ -175,7 +188,13 @@ function ListingRow({ listing, image }: { listing: Listing; image?: string | und
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <DealBadge deal={listing.deal_type} />
-            <StatusBadge status={listing.status} />
+            {stale ? (
+              <Badge variant="urgent">
+                <Clock /> Expired · 14+ days (hidden from market)
+              </Badge>
+            ) : (
+              <StatusBadge status={listing.status} />
+            )}
           </div>
           <div className="mt-1 truncate font-display text-lg font-normal leading-snug text-foreground">
             {listing.title}

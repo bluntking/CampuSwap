@@ -1,15 +1,24 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { z } from "zod";
 import { formatDistanceToNowStrict, format } from "date-fns";
-import { ArrowLeft, ImageOff, MessageCircle, PackageX, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Clock, ImageOff, MessageCircle, PackageX, ShieldCheck } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DealBadge, StatusBadge, VerifiedBadge } from "@/components/app/Badges";
 import { EmptyState } from "@/components/app/EmptyState";
 import { ContactDialog } from "@/components/market/ContactDialog";
 import { OwnerActions } from "@/components/market/OwnerActions";
 import { categoriesQuery, listingQuery } from "@/lib/data";
-import { CONDITION_LABEL, DEAL_LABEL, discountPercent, formatINR, priceLabel } from "@/lib/campus";
+import {
+  CONDITION_LABEL,
+  DEAL_LABEL,
+  discountPercent,
+  formatINR,
+  isListingStale,
+  priceLabel,
+} from "@/lib/campus";
 import { useSignedImages } from "@/lib/images";
 import { useMe } from "@/lib/use-me";
 import { cn } from "@/lib/utils";
@@ -28,7 +37,10 @@ export const Route = createFileRoute("/_authenticated/_app/listing/$id")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(listingQuery(params.id)),
+  loader: ({ context, params }) => {
+    if (!z.uuid().safeParse(params.id).success) return null;
+    return context.queryClient.ensureQueryData(listingQuery(params.id));
+  },
   component: ListingPage,
 });
 
@@ -40,6 +52,10 @@ function ListingPage() {
   const { data: categories = [] } = useQuery(categoriesQuery);
   const images = useSignedImages(listing?.images ?? []);
   const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    setActive(0);
+  }, [id]);
 
   if (!listing) {
     return (
@@ -57,16 +73,41 @@ function ListingPage() {
   }
 
   const mine = listing.user_id === me.user.id;
+  const stale = isListingStale(listing);
+
+  if (stale && !mine) {
+    return (
+      <EmptyState
+        icon={Clock}
+        title="This listing expired after 14 days"
+        description="Listings without an update for 14 days are automatically hidden from the campus marketplace."
+        action={
+          <Button asChild variant="default">
+            <Link to="/market">Back to marketplace</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
   const off = listing.deal_type === "freebie" ? null : discountPercent(listing.price, listing.mrp);
   const catName = categories.find((c) => c.slug === listing.category_slug)?.name ?? "";
-  const current = listing.images[active] ? images[listing.images[active]] : undefined;
+  const safeActive = active < listing.images.length ? active : 0;
+  const current = listing.images[safeActive] ? images[listing.images[safeActive]] : undefined;
 
   return (
     <div className="mx-auto max-w-5xl">
       <button
-        onClick={() =>
-          window.history.length > 1 ? window.history.back() : navigate({ to: "/market" })
-        }
+        type="button"
+        onClick={() => {
+          const sameOriginReferrer =
+            typeof document !== "undefined" && document.referrer.startsWith(window.location.origin);
+          if (sameOriginReferrer && window.history.length > 1) {
+            window.history.back();
+          } else {
+            navigate({ to: "/market" });
+          }
+        }}
         className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" /> Back
@@ -90,7 +131,13 @@ function ListingPage() {
             )}
             <div className="absolute left-3 top-3 flex gap-1.5">
               <DealBadge deal={listing.deal_type} />
-              {listing.status !== "active" && <StatusBadge status={listing.status} />}
+              {stale ? (
+                <Badge variant="urgent">
+                  <Clock /> Hidden · 14+ days
+                </Badge>
+              ) : (
+                listing.status !== "active" && <StatusBadge status={listing.status} />
+              )}
             </div>
           </div>
           {listing.images.length > 1 && (
@@ -101,7 +148,7 @@ function ListingPage() {
                   onClick={() => setActive(i)}
                   className={cn(
                     "size-16 overflow-hidden rounded-lg border-2 bg-muted transition-transform active:scale-[0.97]",
-                    i === active
+                    i === safeActive
                       ? "border-primary"
                       : "border-transparent opacity-70 hover:opacity-100",
                   )}
@@ -186,6 +233,12 @@ function ListingPage() {
           {mine ? (
             <div className="space-y-2 rounded-xl border border-dashed border-border p-4">
               <p className="text-sm font-semibold">This is your listing</p>
+              {stale && (
+                <p className="rounded-lg border border-primary/25 bg-accent-soft px-3 py-2 text-xs font-medium text-primary">
+                  Expired · 14+ days (hidden from market). Relist it to show it to campus buyers
+                  again.
+                </p>
+              )}
               <OwnerActions
                 listing={listing}
                 afterDelete={() => navigate({ to: "/my-listings" })}

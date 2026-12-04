@@ -25,8 +25,8 @@ export function ListingCard({
     <button
       type="button"
       onClick={onSelect}
-      className="group grid w-full cursor-pointer grid-cols-[96px_minmax(0,1fr)] gap-3.5 rounded-[10px] border bg-card p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/25 active:scale-[0.98] animate-[tilePop_260ms_cubic-bezier(0.23,1,0.32,1)_both]"
-      style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}
+      className="group grid w-full cursor-pointer grid-cols-[96px_minmax(0,1fr)] gap-3.5 rounded-[10px] border bg-card p-3.5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-foreground/25 active:scale-[0.98] animate-[tilePop_120ms_cubic-bezier(0.23,1,0.32,1)_both]"
+      style={{ animationDelay: `${Math.min(index, 4) * 12}ms` }}
     >
       <div className="relative size-24 shrink-0 overflow-hidden rounded-[7px] border bg-background">
         {imageUrl ? (
@@ -102,21 +102,5 @@ export function ListingCard({
         </div>
       </div>
     </button>
-  );
-}
-
-export function ListingCardSkeleton() {
-  return (
-    <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-3.5 rounded-[10px] border bg-card p-3.5">
-      <div className="size-24 animate-pulse rounded-[7px] bg-muted" />
-      <div className="flex flex-col gap-2">
-        <div className="flex justify-between gap-2">
-          <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
-          <div className="h-5 w-14 animate-pulse rounded bg-muted" />
-        </div>
-        <div className="h-4 w-full animate-pulse rounded bg-muted" />
-        <div className="mt-auto h-3 w-1/2 animate-pulse rounded bg-muted" />
-      </div>
-    </div>
   );
 }

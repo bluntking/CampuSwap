@@ -34,6 +34,15 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/_app/sell")({
   validateSearch: z.object({ edit: z.string().uuid().optional() }),
+  loaderDeps: ({ search }) => ({ edit: search.edit }),
+  loader: ({ context, deps }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(categoriesQuery),
+      context.queryClient.ensureQueryData(settingsQuery),
+      ...(deps.edit && z.uuid().safeParse(deps.edit).success
+        ? [context.queryClient.ensureQueryData(listingQuery(deps.edit))]
+        : []),
+    ]),
   head: () => ({
     meta: [
       { title: "Post an item — CampuSwap" },
@@ -60,10 +69,10 @@ function SellPage() {
   const { edit } = Route.useSearch();
   const me = useMe();
   const { data: categories } = useSuspenseQuery(categoriesQuery);
-  const { data: settings } = useQuery(settingsQuery);
+  const { data: settings, isLoading: settingsLoading } = useQuery(settingsQuery);
   const { data: existing, isLoading } = useQuery({ ...listingQuery(edit ?? ""), enabled: !!edit });
 
-  if (edit && isLoading) {
+  if ((edit && isLoading) || (!edit && settingsLoading)) {
     return (
       <div className="flex justify-center py-20">
         <Loader2 className="size-6 animate-spin text-muted-foreground" />
@@ -127,12 +136,19 @@ function ListingForm({
   );
   const [errors, setErrors] = useState<Partial<Record<SellErrKey, string>>>({});
   const signed = useSignedImages(existing?.images ?? []);
+  const objectUrlsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (deal === "freebie") setPrice("0");
   }, [deal]);
 
-  useEffect(() => () => photos.forEach((p) => p.preview && URL.revokeObjectURL(p.preview)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const urls = objectUrlsRef.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
+    };
+  }, []);
 
   function addFiles(files: FileList | null) {
     if (!files) return;
@@ -143,11 +159,15 @@ function ListingForm({
     if (files.length > room) toast.message(`Up to ${MAX_PHOTOS} photos per listing`);
     setPhotos((prev) => [
       ...prev,
-      ...picked.map((f) => ({
-        key: crypto.randomUUID(),
-        file: f,
-        preview: URL.createObjectURL(f),
-      })),
+      ...picked.map((f) => {
+        const preview = URL.createObjectURL(f);
+        objectUrlsRef.current.add(preview);
+        return {
+          key: crypto.randomUUID(),
+          file: f,
+          preview,
+        };
+      }),
     ]);
   }
 
@@ -160,7 +180,9 @@ function ListingForm({
           else if (p.file) uploaded.push(await uploadListingPhoto(me.user.id, p.file));
         }
       } catch (e) {
-        await removeListingPhotos(uploaded.filter((u) => !existing?.images.includes(u)));
+        await removeListingPhotos(uploaded.filter((u) => !existing?.images.includes(u))).catch(
+          (err) => console.warn("Failed to clean up uploaded photos:", err),
+        );
         throw e;
       }
       const payload = {
@@ -192,7 +214,9 @@ function ListingForm({
         .select("id")
         .single();
       if (error) {
-        await removeListingPhotos(uploaded);
+        await removeListingPhotos(uploaded).catch((err) =>
+          console.warn("Failed to clean up uploaded photos:", err),
+        );
         throw new Error(error.message);
       }
       return data.id;
@@ -211,10 +235,11 @@ function ListingForm({
     if (title.trim().length < 3) errs.title = "Give it a title (3+ characters)";
     if (!category) errs.category = "Pick a category";
     const p = Number(price);
-    if (deal !== "freebie" && (price === "" || Number.isNaN(p) || p < 0))
-      errs.price = "Enter a price of ₹0 or more";
-    if (mrp !== "" && (Number.isNaN(Number(mrp)) || Number(mrp) < 0))
-      errs.mrp = "MRP can't be negative";
+    if (deal !== "freebie" && (price === "" || !Number.isFinite(p) || p < 0 || p > 1_000_000))
+      errs.price = "Enter a valid price between ₹0 and ₹10,00,000";
+    const m = Number(mrp);
+    if (mrp !== "" && (!Number.isFinite(m) || m < 0 || m > 1_000_000))
+      errs.mrp = "Enter a valid MRP between ₹0 and ₹10,00,000";
     if (!isValidWhatsapp(whatsapp)) errs.whatsapp = "Enter a valid 10-digit Indian mobile number";
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -258,7 +283,13 @@ function ListingForm({
                   <button
                     type="button"
                     aria-label="Remove photo"
-                    onClick={() => setPhotos((prev) => prev.filter((x) => x.key !== p.key))}
+                    onClick={() => {
+                      if (p.preview) {
+                        URL.revokeObjectURL(p.preview);
+                        objectUrlsRef.current.delete(p.preview);
+                      }
+                      setPhotos((prev) => prev.filter((x) => x.key !== p.key));
+                    }}
                     className="absolute right-1 top-1 rounded-full bg-foreground/80 p-1 text-background transition-transform active:scale-90"
                   >
                     <X className="size-3" />

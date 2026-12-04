@@ -47,9 +47,8 @@ export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props)
   useEffect(() => {
     if (!open) return;
     if (listing) setMessage(listingMessage(template, listing, senderName));
-    else setMessage(isoHelpMessage(iso!, senderName));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, template]);
+    else if (iso) setMessage(isoHelpMessage(iso, senderName));
+  }, [open, template, listing, iso, senderName]);
 
   async function copyPhone() {
     try {

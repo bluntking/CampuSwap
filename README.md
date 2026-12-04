@@ -14,9 +14,9 @@ This project is built purely for campus communities as a free community tool.
 
 Anyone from another college is welcome to fork this repository and run it for their own campus.
 
-## Fully Vibecoded
+## Engineering Approach
 
-Full transparency: this entire project is **fully vibecoded**. It was originally prototyped with AI in Lovable and then migrated off Lovable to Cloudflare Pages and Supabase using AI tooling.
+This project was built rapidly with AI coding tools and hardened for standalone deployment on Cloudflare Pages and Supabase.
 
 ## Key Features
 
@@ -37,24 +37,21 @@ Full transparency: this entire project is **fully vibecoded**. It was originally
 
 ## Local Setup
 
-1. Clone the repository and install dependencies:
+1. Clone the repository and install dependencies using the tracked `package-lock.json`:
 
    ```sh
    git clone https://github.com/bluntking/CampuSwap.git
    cd CampuSwap
-   npm install
+   npm ci
    ```
 
-2. Create a `.env` file in the project root with your Supabase credentials:
+2. Copy `.env.example` to `.env` in the project root and fill in your Supabase credentials:
 
-   ```env
-   VITE_SUPABASE_URL="https://your-project-ref.supabase.co"
-   VITE_SUPABASE_PUBLISHABLE_KEY="your-supabase-publishable-key"
-   SUPABASE_URL="https://your-project-ref.supabase.co"
-   SUPABASE_PUBLISHABLE_KEY="your-supabase-publishable-key"
+   ```sh
+   cp .env.example .env
    ```
 
-3. Apply the SQL files in `drizzle/migrations/` to your Supabase Postgres database, create a private `listing-images` storage bucket, and enable Google OAuth in Supabase Auth.
+3. Apply the idempotent SQL files in `drizzle/migrations/` in order in the Supabase SQL Editor (`0000` -> `0001` -> `0002` -> `0003`), ensuring the private `listing-images` storage bucket and Google OAuth provider are enabled.
 
 4. Start the local dev server:
 
@@ -67,5 +64,5 @@ Full transparency: this entire project is **fully vibecoded**. It was originally
 If you want to host this for your own college for free (on Cloudflare Pages + Supabase):
 
 1. Open `src/lib/campus.ts` and change `ALLOWED_EMAIL_DOMAIN` from `"greatlakes.edu.in"` to your college's email domain.
-2. Update the `is_campus_member()` function in `drizzle/migrations/0000_migration.sql` (and `BATCHES` in `src/lib/campus.ts` / `profiles` check constraint) to match your campus domain and student batches.
-3. Point `.env` to your own free Supabase project and deploy to Cloudflare Pages with `NITRO_PRESET=cloudflare-pages npm run build`.
+2. Update `public.is_campus_member()` via a new migration (keeping `email_confirmed_at IS NOT NULL` verification) and align `BATCHES` in `src/lib/campus.ts` with the `profiles_batch_check` constraint.
+3. Point `.env` to your own Supabase project, run `npm run build`, and deploy `dist` to Cloudflare Pages (`npx wrangler pages deploy dist --project-name=campuswap`).

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/app/Logo";
 import { signInWithGreatLakesGoogle, signOutEverywhere } from "@/lib/auth";
 import { ALLOWED_EMAIL_DOMAIN } from "@/lib/campus";
+import { errorMessage } from "@/lib/data";
 
 export const Route = createFileRoute("/access-denied")({
   head: () => ({
@@ -38,12 +39,17 @@ function AccessDenied() {
 
   async function switchAccount() {
     setLoading(true);
-    await signOutEverywhere(qc);
-    const result = await signInWithGreatLakesGoogle();
-    if (result.error) {
-      toast.error("Google sign-in didn't complete", { description: result.error.message });
+    try {
+      await signOutEverywhere(qc);
+      const result = await signInWithGreatLakesGoogle();
+      if (result.error) {
+        toast.error("Google sign-in didn't complete", { description: result.error.message });
+        setLoading(false);
+        navigate({ to: "/", replace: true });
+      }
+    } catch (e) {
+      toast.error(errorMessage(e));
       setLoading(false);
-      navigate({ to: "/", replace: true });
     }
   }
 

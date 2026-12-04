@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/app/AppShell";
-import { meQuery } from "@/lib/data";
+import { categoriesQuery, meQuery, settingsQuery } from "@/lib/data";
 import { isCampusEmail } from "@/lib/campus";
 
 // Member gate: only verified Great Lakes accounts with a completed profile see the app.
@@ -13,5 +13,10 @@ export const Route = createFileRoute("/_authenticated/_app")({
     if (!me.profile) throw redirect({ to: "/onboarding" });
     return { me };
   },
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(categoriesQuery),
+      context.queryClient.ensureQueryData(settingsQuery),
+    ]),
   component: AppShell,
 });

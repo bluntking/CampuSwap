@@ -4,7 +4,8 @@ export const ALLOWED_EMAIL_DOMAIN = "greatlakes.edu.in";
 
 export function isCampusEmail(email: string | null | undefined): boolean {
   if (!email) return false;
-  return email.trim().toLowerCase().endsWith(`@${ALLOWED_EMAIL_DOMAIN}`);
+  const parts = email.trim().toLowerCase().split("@");
+  return parts.length === 2 && (parts[0]?.length ?? 0) > 0 && parts[1] === ALLOWED_EMAIL_DOMAIN;
 }
 
 export const BATCHES = [
@@ -58,11 +59,12 @@ export function isValidWhatsapp(value: string): boolean {
   return /^[6-9]\d{9}$/.test(value);
 }
 
-/** Strips spaces, dashes, +91 / 91 / 0 prefixes so "+91 98765-43210" becomes "9876543210". */
+/** Strips spaces, dashes, +91 / 91 / 0 prefixes so "+91 98765-43210" or "+91 09876543210" becomes "9876543210". */
 export function normalizeWhatsapp(input: string): string {
   let digits = input.replace(/\D/g, "");
-  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
-  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  while (digits.length > 10 && digits.startsWith("0")) digits = digits.slice(1);
+  if (digits.length >= 12 && digits.startsWith("91")) digits = digits.slice(2);
+  while (digits.length > 10 && digits.startsWith("0")) digits = digits.slice(1);
   return digits.slice(0, 10);
 }
 
@@ -98,7 +100,7 @@ export function discountPercent(
 ): number | null {
   const p = Number(price);
   const m = Number(mrp ?? 0);
-  if (!m || m <= p) return null;
+  if (!Number.isFinite(p) || !Number.isFinite(m) || p < 0 || m <= 0 || m <= p) return null;
   return Math.round(((m - p) / m) * 100);
 }
 
@@ -144,7 +146,23 @@ export function isoHelpMessage(
   return `Hi! I'm ${senderName} from Great Lakes (via CampuSwap). I saw your ISO request for "${iso.item_name}"${budget} — I think I can help out!`;
 }
 
-// ---------- Marketplace filtering ----------
+// ---------- Marketplace filtering & staleness ----------
+
+export const STALE_LISTING_DAYS = 14;
+const STALE_LISTING_MS = STALE_LISTING_DAYS * 86_400_000;
+
+export function isListingStale(
+  listing: { status: string; updated_at?: string | null; created_at: string },
+  nowMs = Date.now(),
+): boolean {
+  if (listing.status !== "active") return false;
+  const lastTouchMs = Date.parse(listing.updated_at ?? listing.created_at);
+  return nowMs - lastTouchMs > STALE_LISTING_MS;
+}
+
+export function getStaleCutoffIso(nowMs = Date.now()): string {
+  return new Date(nowMs - STALE_LISTING_MS).toISOString();
+}
 
 export type SortKey = "newest" | "price_asc" | "price_desc";
 export type QuickFilter = "freebies" | "under500" | "rent";
@@ -156,6 +174,7 @@ export interface FilterableListing {
   deal_type: DealType;
   price: number | string;
   created_at: string;
+  updated_at?: string | null;
   status: string;
 }
 
@@ -166,10 +185,15 @@ export interface MarketFilters {
   sort: SortKey;
 }
 
-export function applyMarketFilters<T extends FilterableListing>(items: T[], f: MarketFilters): T[] {
+export function applyMarketFilters<T extends FilterableListing>(
+  items: T[],
+  f: MarketFilters,
+  nowMs = Date.now(),
+): T[] {
   const q = f.query.trim().toLowerCase();
   const out = items.filter((l) => {
     if (l.status !== "active") return false;
+    if (isListingStale(l, nowMs)) return false;
     if (f.category && l.category_slug !== f.category) return false;
     if (f.quick.includes("freebies") && l.deal_type !== "freebie") return false;
     if (f.quick.includes("rent") && l.deal_type !== "rent") return false;
@@ -180,7 +204,7 @@ export function applyMarketFilters<T extends FilterableListing>(items: T[], f: M
   return out.sort((a, b) => {
     if (f.sort === "price_asc") return Number(a.price) - Number(b.price);
     if (f.sort === "price_desc") return Number(b.price) - Number(a.price);
-    return b.created_at.localeCompare(a.created_at);
+    return Date.parse(b.created_at) - Date.parse(a.created_at);
   });
 }
 
@@ -189,6 +213,7 @@ export function sortIsoRequests<T extends { urgency: Urgency; created_at: string
 ): T[] {
   return [...items].sort(
     (a, b) =>
-      URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || b.created_at.localeCompare(a.created_at),
+      URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] ||
+      Date.parse(b.created_at) - Date.parse(a.created_at),
   );
 }

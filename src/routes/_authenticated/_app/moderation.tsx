@@ -5,6 +5,15 @@ import { format } from "date-fns";
 import { Ban, RotateCcw, Search, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -44,6 +53,8 @@ function Moderation() {
   const { data: listings } = useSuspenseQuery(modListingsQuery);
   const { data: isos } = useSuspenseQuery(modIsoQuery);
   const [q, setQ] = useState("");
+  const [removeTarget, setRemoveTarget] = useState<{ id: string; title: string } | null>(null);
+  const [removeReason, setRemoveReason] = useState("Violates CampuSwap guidelines");
   const s = q.trim().toLowerCase();
   const fl = useMemo(
     () =>
@@ -66,6 +77,7 @@ function Moderation() {
       table: "listings" | "iso_requests";
       id: string;
       action: "remove" | "restore" | "delete";
+      reason?: string;
       images?: string[];
     }) => {
       if (a.action === "delete") {
@@ -75,14 +87,8 @@ function Moderation() {
         return;
       }
       if (a.table === "listings") {
-        let reason: string | null = null;
-        if (a.action === "remove") {
-          reason = window.prompt(
-            "Reason for removal (shown to the seller):",
-            "Violates CampuSwap guidelines",
-          );
-          if (reason === null) throw new Error("cancelled");
-        }
+        const reason =
+          a.action === "remove" ? a.reason?.trim() || "Violates CampuSwap guidelines" : null;
         const { error } = await supabase
           .from("listings")
           .update({ status: a.action === "remove" ? "removed" : "active", removed_reason: reason })
@@ -104,12 +110,11 @@ function Moderation() {
             ? "Post restored"
             : "Post deleted",
       );
+      if (a.action === "remove") setRemoveTarget(null);
       qc.invalidateQueries({ queryKey: ["listings"] });
       qc.invalidateQueries({ queryKey: ["iso"] });
     },
-    onError: (e) => {
-      if (errorMessage(e) !== "cancelled") toast.error(errorMessage(e));
-    },
+    onError: (e) => toast.error(errorMessage(e)),
   });
 
   return (
@@ -183,6 +188,7 @@ function Moderation() {
                     <Button
                       size="sm"
                       variant="outline"
+                      disabled={moderate.isPending}
                       onClick={() =>
                         moderate.mutate({ table: "listings", id: l.id, action: "restore" })
                       }
@@ -194,9 +200,11 @@ function Moderation() {
                       size="sm"
                       variant="outline"
                       className="text-destructive"
-                      onClick={() =>
-                        moderate.mutate({ table: "listings", id: l.id, action: "remove" })
-                      }
+                      disabled={moderate.isPending}
+                      onClick={() => {
+                        setRemoveReason("Violates CampuSwap guidelines");
+                        setRemoveTarget({ id: l.id, title: l.title });
+                      }}
                     >
                       <Ban /> Remove
                     </Button>
@@ -253,6 +261,7 @@ function Moderation() {
                     <Button
                       size="sm"
                       variant="outline"
+                      disabled={moderate.isPending}
                       onClick={() =>
                         moderate.mutate({ table: "iso_requests", id: r.id, action: "restore" })
                       }
@@ -264,6 +273,7 @@ function Moderation() {
                       size="sm"
                       variant="outline"
                       className="text-destructive"
+                      disabled={moderate.isPending}
                       onClick={() =>
                         moderate.mutate({ table: "iso_requests", id: r.id, action: "remove" })
                       }
@@ -283,6 +293,50 @@ function Moderation() {
           )}
         </TabsContent>
       </Tabs>
+
+      <Dialog open={removeTarget !== null} onOpenChange={(o) => !o && setRemoveTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Remove listing</DialogTitle>
+            <DialogDescription>
+              Provide a reason for removing{" "}
+              <span className="font-semibold text-foreground">{removeTarget?.title}</span> (shown to
+              the seller).
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!removeTarget) return;
+              moderate.mutate({
+                table: "listings",
+                id: removeTarget.id,
+                action: "remove",
+                reason: removeReason,
+              });
+            }}
+            className="space-y-4"
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="mod-reason">Reason</Label>
+              <Input
+                id="mod-reason"
+                value={removeReason}
+                maxLength={200}
+                onChange={(e) => setRemoveReason(e.target.value)}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setRemoveTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="destructive" disabled={moderate.isPending}>
+                Remove post
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

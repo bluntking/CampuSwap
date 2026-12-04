@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   BarChart3,
@@ -17,10 +18,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { VerifiedBadge } from "@/components/app/Badges";
 import { ProfileForm, type ProfileValues } from "@/components/app/ProfileForm";
+import { LogoutConfirmDialog } from "@/components/app/LogoutConfirmDialog";
 import { PageHeader } from "@/components/app/PageHeader";
 import { initials } from "@/components/app/AppShell";
 import { errorMessage, isAdmin, isStaff } from "@/lib/data";
-import { signOutEverywhere } from "@/lib/auth";
 import { formatPhone } from "@/lib/campus";
 import { useTheme } from "@/lib/theme";
 import { useMe } from "@/lib/use-me";
@@ -42,8 +43,8 @@ export const Route = createFileRoute("/_authenticated/_app/profile")({
 function ProfilePage() {
   const me = useMe();
   const qc = useQueryClient();
-  const navigate = useNavigate();
   const { theme, toggle } = useTheme();
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   const save = useMutation({
     mutationFn: async (v: ProfileValues) => {
@@ -52,15 +53,13 @@ function ProfilePage() {
     },
     onSuccess: () => {
       toast.success("Profile updated");
-      qc.invalidateQueries();
+      qc.invalidateQueries({ queryKey: ["me"] });
+      qc.invalidateQueries({ queryKey: ["listings"] });
+      qc.invalidateQueries({ queryKey: ["iso"] });
+      qc.invalidateQueries({ queryKey: ["admin", "users"] });
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
-
-  async function signOut() {
-    await signOutEverywhere(qc);
-    navigate({ to: "/", replace: true });
-  }
 
   const row =
     "flex items-center gap-3 px-4 py-3.5 text-sm font-medium transition-colors hover:bg-muted/60 active:scale-[0.99]";
@@ -133,11 +132,12 @@ function ProfilePage() {
 
           <Button
             variant="outline"
-            className="w-full text-destructive hover:text-destructive"
-            onClick={signOut}
+            className="w-full text-destructive hover:border-destructive hover:bg-destructive hover:text-destructive-foreground"
+            onClick={() => setLogoutOpen(true)}
           >
             <LogOut /> Log out
           </Button>
+          <LogoutConfirmDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
         </div>
 
         <div className="rounded-xl border border-border bg-card p-6">
