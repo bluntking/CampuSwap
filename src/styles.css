@@ -15,8 +15,8 @@
 @theme inline {
   --font-sans:
     "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -275,7 +275,7 @@
 @utility font-display {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: normal;
+  letter-spacing: 0.005em;
 }
 @utility shadow-card {
   box-shadow: var(--shadow-card);

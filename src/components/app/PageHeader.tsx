@@ -17,10 +17,10 @@ export function PageHeader({
         <span className="block font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-primary">
           {eyebrow}
         </span>
-        <h1 className="mt-1.5 font-display text-4xl font-normal leading-tight tracking-normal text-foreground">
+        <h1 className="mt-2 font-display text-3xl font-normal leading-snug tracking-normal text-foreground sm:text-4xl">
           {title}
         </h1>
-        <p className="mt-1.5 truncate text-sm leading-5 text-muted-foreground">{subtitle}</p>
+        <p className="mt-2 truncate text-sm leading-5 text-muted-foreground">{subtitle}</p>
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </header>

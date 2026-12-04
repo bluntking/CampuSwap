@@ -85,10 +85,10 @@ function Admin() {
         <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
           Operations &amp; Telemetry
         </span>
-        <h1 className="mt-1 flex items-center gap-2.5 font-display text-4xl font-normal leading-tight tracking-normal">
+        <h1 className="mt-2 flex items-center gap-2.5 font-display text-3xl font-normal leading-snug tracking-normal sm:text-4xl">
           <BarChart3 className="size-7 text-primary" /> Admin Dashboard
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">
           Live numbers from CampuSwap's database.
         </p>
       </div>

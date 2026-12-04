@@ -126,11 +126,11 @@ export function AppShell() {
             <nav
               ref={navRef}
               aria-label="App sections"
-              className="relative inline-flex items-center gap-0.5 rounded-[9px] border border-border bg-card p-[3px]"
+              className="relative inline-flex items-center gap-1.5 rounded-[9px] border border-border bg-card p-1"
             >
               <span
                 aria-hidden="true"
-                className="seg-thumb pointer-events-none absolute top-[3px] bottom-[3px] left-0 rounded-[6px] border border-border bg-secondary"
+                className="seg-thumb pointer-events-none absolute top-1 bottom-1 left-0 rounded-[6px] border border-border bg-secondary"
                 style={{
                   width: `${thumb.width}px`,
                   transform: `translateX(${thumb.left}px)`,
@@ -150,7 +150,7 @@ export function AppShell() {
                     }}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "relative z-10 inline-flex min-h-9 items-center whitespace-nowrap px-3.5 text-[0.84rem] font-medium transition-colors duration-150",
+                      "relative z-10 inline-flex min-h-9 items-center whitespace-nowrap px-4 text-sm font-medium transition-colors duration-150",
                       isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
