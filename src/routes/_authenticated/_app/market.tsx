@@ -14,6 +14,7 @@ import {
 import { ListingCard } from "@/components/market/ListingCard";
 import { ListingDetailDialog } from "@/components/market/ListingDetailDialog";
 import { EmptyState } from "@/components/app/EmptyState";
+import { PageHeader } from "@/components/app/PageHeader";
 import { categoriesQuery, marketQuery, type Listing } from "@/lib/data";
 import { applyMarketFilters, type QuickFilter, type SortKey } from "@/lib/campus";
 import { useSignedImages } from "@/lib/images";
@@ -81,7 +82,12 @@ function Market() {
     setQuick((prev) => (prev.includes(q) ? prev.filter((x) => x !== q) : [...prev, q]));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Campus Exchange"
+        title="Marketplace"
+        subtitle="Textbooks, kettles, formals and essentials from verified Great Lakes classmates."
+      />
       <div className="flex flex-col gap-3 border-b pb-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] flex-1">

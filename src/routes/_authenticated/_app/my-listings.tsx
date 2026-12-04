@@ -5,6 +5,7 @@ import { ImageOff, LayoutList, Plus, Sparkles } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/app/EmptyState";
+import { PageHeader } from "@/components/app/PageHeader";
 import { DealBadge, StatusBadge } from "@/components/app/Badges";
 import { OwnerActions } from "@/components/market/OwnerActions";
 import { IsoCard } from "@/components/iso/IsoCard";
@@ -58,23 +59,18 @@ function MyListings() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
-        <div>
-          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
-            Personal Ledger
-          </span>
-          <h1 className="mt-1 font-display text-4xl font-normal tracking-tight">My Listings</h1>
-          <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
-            {activeCount} active · {soldCount} sold ·{" "}
-            {isos.filter((i) => i.status === "open").length} open requests
-          </p>
-        </div>
-        <Button asChild variant="default">
-          <Link to="/sell">
-            <Plus /> New listing
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Personal Ledger"
+        title="My Listings"
+        subtitle={`${activeCount} active · ${soldCount} sold · ${isos.filter((i) => i.status === "open").length} open requests`}
+        action={
+          <Button asChild variant="default">
+            <Link to="/sell">
+              <Plus /> New listing
+            </Link>
+          </Button>
+        }
+      />
 
       <Tabs defaultValue="listings">
         <TabsList className="h-10 rounded-lg border border-border bg-muted p-1">

@@ -29,6 +29,7 @@ import {
 } from "@/lib/campus";
 import { MAX_PHOTOS, removeListingPhotos, uploadListingPhoto, useSignedImages } from "@/lib/images";
 import { useMe } from "@/lib/use-me";
+import { PageHeader } from "@/components/app/PageHeader";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/_app/sell")({
@@ -227,249 +228,245 @@ function ListingForm({
     "flex flex-col items-center gap-1 rounded-lg border px-2 py-3 text-xs font-semibold transition-transform active:scale-[0.98]";
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-2xl space-y-6">
-      <div className="border-b border-border pb-5">
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
-          {existing ? "Edit Listing" : "New Listing"}
-        </span>
-        <h1 className="mt-1 flex items-center gap-2.5 font-display text-4xl font-normal tracking-tight">
-          <PackagePlus className="size-7 text-primary" />{" "}
-          {existing ? "Edit listing" : "Post an item"}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {existing
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow={existing ? "Edit Listing" : "New Listing"}
+        title={existing ? "Edit listing" : "Post an item"}
+        subtitle={
+          existing
             ? "Update the details below."
-            : "Takes under a minute. Your name and batch are added automatically."}
-        </p>
-      </div>
-
-      <section className="space-y-3 rounded-xl border border-border bg-card p-5">
-        <Label>
-          Photos{" "}
-          <span className="font-mono text-xs font-normal text-muted-foreground">
-            (optional, up to {MAX_PHOTOS})
-          </span>
-        </Label>
-        <div className="grid grid-cols-4 gap-2">
-          {photos.map((p) => {
-            const src = p.preview ?? (p.path ? signed[p.path] : undefined);
-            return (
-              <div
-                key={p.key}
-                className="relative aspect-square overflow-hidden rounded-lg border border-border bg-muted"
-              >
-                {src && <img src={src} alt="" className="size-full object-cover" />}
-                <button
-                  type="button"
-                  aria-label="Remove photo"
-                  onClick={() => setPhotos((prev) => prev.filter((x) => x.key !== p.key))}
-                  className="absolute right-1 top-1 rounded-full bg-foreground/80 p-1 text-background transition-transform active:scale-90"
-                >
-                  <X className="size-3" />
-                </button>
-              </div>
-            );
-          })}
-          {photos.length < MAX_PHOTOS && (
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary active:scale-[0.98]"
-            >
-              <Camera className="size-6" />
-              <span className="font-mono text-[11px] font-medium">Add photo</span>
-            </button>
-          )}
-        </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          multiple
-          className="hidden"
-          onChange={(e) => {
-            addFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
-      </section>
-
-      <section className="space-y-5 rounded-xl border border-border bg-card p-5">
-        <div className="space-y-1.5">
-          <Label htmlFor="title">Title</Label>
-          <Input
-            id="title"
-            placeholder="e.g. Philips electric kettle 1.5L"
-            value={title}
-            maxLength={90}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          {errors.title && <p className="text-xs text-destructive">{errors.title}</p>}
-        </div>
-
-        <div className="space-y-2">
-          <Label>Category</Label>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {categories.map((c) => (
-              <button
-                key={c.slug}
-                type="button"
-                onClick={() => setCategory(c.slug)}
-                className={cn(
-                  "flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition-transform active:scale-[0.98]",
-                  category === c.slug
-                    ? "border-primary bg-primary/10 text-foreground"
-                    : "border-border text-muted-foreground hover:bg-muted/60",
-                )}
-              >
-                <CategoryIcon name={c.icon} className="size-4 shrink-0" /> {c.name}
-              </button>
-            ))}
-          </div>
-          {errors.category && <p className="text-xs text-destructive">{errors.category}</p>}
-        </div>
-
-        <div className="space-y-2">
-          <Label>Deal type</Label>
-          <div className="grid grid-cols-3 gap-2">
-            {DEAL_TYPES.map((d) => {
-              const Icon = DEAL_ICON[d.value];
-              const on = deal === d.value;
+            : "Takes under a minute. Your name and batch are added automatically."
+        }
+      />
+      <form onSubmit={submit} className="mx-auto max-w-2xl space-y-6">
+        <section className="space-y-3 rounded-xl border border-border bg-card p-5">
+          <Label>
+            Photos{" "}
+            <span className="font-mono text-xs font-normal text-muted-foreground">
+              (optional, up to {MAX_PHOTOS})
+            </span>
+          </Label>
+          <div className="grid grid-cols-4 gap-2">
+            {photos.map((p) => {
+              const src = p.preview ?? (p.path ? signed[p.path] : undefined);
               return (
+                <div
+                  key={p.key}
+                  className="relative aspect-square overflow-hidden rounded-lg border border-border bg-muted"
+                >
+                  {src && <img src={src} alt="" className="size-full object-cover" />}
+                  <button
+                    type="button"
+                    aria-label="Remove photo"
+                    onClick={() => setPhotos((prev) => prev.filter((x) => x.key !== p.key))}
+                    className="absolute right-1 top-1 rounded-full bg-foreground/80 p-1 text-background transition-transform active:scale-90"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </div>
+              );
+            })}
+            {photos.length < MAX_PHOTOS && (
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary active:scale-[0.98]"
+              >
+                <Camera className="size-6" />
+                <span className="font-mono text-[11px] font-medium">Add photo</span>
+              </button>
+            )}
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              addFiles(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        </section>
+
+        <section className="space-y-5 rounded-xl border border-border bg-card p-5">
+          <div className="space-y-1.5">
+            <Label htmlFor="title">Title</Label>
+            <Input
+              id="title"
+              placeholder="e.g. Philips electric kettle 1.5L"
+              value={title}
+              maxLength={90}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            {errors.title && <p className="text-xs text-destructive">{errors.title}</p>}
+          </div>
+
+          <div className="space-y-2">
+            <Label>Category</Label>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {categories.map((c) => (
                 <button
-                  key={d.value}
+                  key={c.slug}
                   type="button"
-                  onClick={() => setDeal(d.value)}
+                  onClick={() => setCategory(c.slug)}
                   className={cn(
-                    seg,
-                    on
-                      ? d.value === "freebie"
-                        ? "border-freebie bg-freebie-soft text-freebie"
-                        : d.value === "rent"
-                          ? "border-rent bg-rent-soft text-rent"
-                          : "border-primary bg-primary/10 text-foreground"
+                    "flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition-transform active:scale-[0.98]",
+                    category === c.slug
+                      ? "border-primary bg-primary/10 text-foreground"
                       : "border-border text-muted-foreground hover:bg-muted/60",
                   )}
                 >
-                  <Icon className="size-5" />
-                  <span>{d.label}</span>
-                  <span className="text-[10px] font-medium opacity-70">{d.hint}</span>
+                  <CategoryIcon name={c.icon} className="size-4 shrink-0" /> {c.name}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+            {errors.category && <p className="text-xs text-destructive">{errors.category}</p>}
           </div>
-        </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="price">{deal === "rent" ? "Rental price (₹)" : "Price (₹)"}</Label>
-            <div className="relative">
+          <div className="space-y-2">
+            <Label>Deal type</Label>
+            <div className="grid grid-cols-3 gap-2">
+              {DEAL_TYPES.map((d) => {
+                const Icon = DEAL_ICON[d.value];
+                const on = deal === d.value;
+                return (
+                  <button
+                    key={d.value}
+                    type="button"
+                    onClick={() => setDeal(d.value)}
+                    className={cn(
+                      seg,
+                      on
+                        ? d.value === "freebie"
+                          ? "border-freebie bg-freebie-soft text-freebie"
+                          : d.value === "rent"
+                            ? "border-rent bg-rent-soft text-rent"
+                            : "border-primary bg-primary/10 text-foreground"
+                        : "border-border text-muted-foreground hover:bg-muted/60",
+                    )}
+                  >
+                    <Icon className="size-5" />
+                    <span>{d.label}</span>
+                    <span className="text-[10px] font-medium opacity-70">{d.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="price">{deal === "rent" ? "Rental price (₹)" : "Price (₹)"}</Label>
+              <div className="relative">
+                <Input
+                  id="price"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  placeholder="0"
+                  className="font-mono tabular-nums"
+                  value={price}
+                  disabled={deal === "freebie"}
+                  onChange={(e) => setPrice(e.target.value)}
+                />
+                {deal === "freebie" && (
+                  <Lock className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                )}
+              </div>
+              {deal === "freebie" ? (
+                <p className="text-xs text-freebie">Freebies are locked at ₹0</p>
+              ) : deal === "rent" ? (
+                <p className="text-xs text-muted-foreground">
+                  Mention the rental period in the description
+                </p>
+              ) : null}
+              {errors.price && <p className="text-xs text-destructive">{errors.price}</p>}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="mrp">Original MRP (₹)</Label>
               <Input
-                id="price"
+                id="mrp"
                 type="number"
                 inputMode="numeric"
                 min={0}
-                placeholder="0"
+                placeholder="Optional"
                 className="font-mono tabular-nums"
-                value={price}
-                disabled={deal === "freebie"}
-                onChange={(e) => setPrice(e.target.value)}
+                value={mrp}
+                onChange={(e) => setMrp(e.target.value)}
               />
-              {deal === "freebie" && (
-                <Lock className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              )}
+              {errors.mrp && <p className="text-xs text-destructive">{errors.mrp}</p>}
             </div>
-            {deal === "freebie" ? (
-              <p className="text-xs text-freebie">Freebies are locked at ₹0</p>
-            ) : deal === "rent" ? (
-              <p className="text-xs text-muted-foreground">
-                Mention the rental period in the description
-              </p>
-            ) : null}
-            {errors.price && <p className="text-xs text-destructive">{errors.price}</p>}
           </div>
+
+          <div className="space-y-2">
+            <Label>Condition</Label>
+            <div className="grid grid-cols-3 gap-2">
+              {CONDITIONS.map((c) => (
+                <button
+                  key={c.value}
+                  type="button"
+                  onClick={() => setCondition(c.value)}
+                  className={cn(
+                    "rounded-lg border px-2 py-2.5 text-xs font-semibold transition-transform active:scale-[0.98]",
+                    condition === c.value
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border text-muted-foreground hover:bg-muted/60",
+                  )}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="space-y-1.5">
-            <Label htmlFor="mrp">Original MRP (₹)</Label>
-            <Input
-              id="mrp"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              placeholder="Optional"
-              className="font-mono tabular-nums"
-              value={mrp}
-              onChange={(e) => setMrp(e.target.value)}
+            <Label htmlFor="desc">Description</Label>
+            <Textarea
+              id="desc"
+              rows={4}
+              maxLength={1000}
+              placeholder="Age, any wear, what's included, pickup block…"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
             />
-            {errors.mrp && <p className="text-xs text-destructive">{errors.mrp}</p>}
+            <p className="text-right font-mono text-[11px] tabular-nums text-muted-foreground">
+              {description.length}/1000
+            </p>
           </div>
-        </div>
 
-        <div className="space-y-2">
-          <Label>Condition</Label>
-          <div className="grid grid-cols-3 gap-2">
-            {CONDITIONS.map((c) => (
-              <button
-                key={c.value}
-                type="button"
-                onClick={() => setCondition(c.value)}
-                className={cn(
-                  "rounded-lg border px-2 py-2.5 text-xs font-semibold transition-transform active:scale-[0.98]",
-                  condition === c.value
-                    ? "border-primary bg-primary/10 text-foreground"
-                    : "border-border text-muted-foreground hover:bg-muted/60",
-                )}
-              >
-                {c.label}
-              </button>
-            ))}
+          <div className="space-y-1.5">
+            <Label htmlFor="wa">WhatsApp number</Label>
+            <div className="flex">
+              <span className="inline-flex items-center rounded-l-md border border-r-0 border-border bg-muted px-3 font-mono text-sm text-muted-foreground">
+                +91
+              </span>
+              <Input
+                id="wa"
+                inputMode="numeric"
+                className="rounded-l-none font-mono tabular-nums"
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(normalizeWhatsapp(e.target.value))}
+              />
+            </div>
+            {errors.whatsapp && <p className="text-xs text-destructive">{errors.whatsapp}</p>}
           </div>
-        </div>
+        </section>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="desc">Description</Label>
-          <Textarea
-            id="desc"
-            rows={4}
-            maxLength={1000}
-            placeholder="Age, any wear, what's included, pickup block…"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-          <p className="text-right font-mono text-[11px] tabular-nums text-muted-foreground">
-            {description.length}/1000
-          </p>
+        <div className="sticky bottom-20 z-10 md:bottom-4">
+          <Button
+            type="submit"
+            variant="default"
+            size="xl"
+            className="w-full"
+            disabled={save.isPending}
+          >
+            {save.isPending && <Loader2 className="animate-spin" />}
+            {existing ? "Save changes" : "Publish listing"}
+          </Button>
         </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="wa">WhatsApp number</Label>
-          <div className="flex">
-            <span className="inline-flex items-center rounded-l-md border border-r-0 border-border bg-muted px-3 font-mono text-sm text-muted-foreground">
-              +91
-            </span>
-            <Input
-              id="wa"
-              inputMode="numeric"
-              className="rounded-l-none font-mono tabular-nums"
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(normalizeWhatsapp(e.target.value))}
-            />
-          </div>
-          {errors.whatsapp && <p className="text-xs text-destructive">{errors.whatsapp}</p>}
-        </div>
-      </section>
-
-      <div className="sticky bottom-20 z-10 md:bottom-4">
-        <Button
-          type="submit"
-          variant="default"
-          size="xl"
-          className="w-full"
-          disabled={save.isPending}
-        >
-          {save.isPending && <Loader2 className="animate-spin" />}
-          {existing ? "Save changes" : "Publish listing"}
-        </Button>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import { Flame, Plus, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/app/EmptyState";
+import { PageHeader } from "@/components/app/PageHeader";
 import { IsoCard } from "@/components/iso/IsoCard";
 import { IsoFormDialog } from "@/components/iso/IsoFormDialog";
 import { useIsoMutations } from "@/components/iso/useIsoMutations";
@@ -64,29 +65,12 @@ function Wishboard() {
 
   return (
     <div className="space-y-6">
-      <section className="border-b border-border pb-6">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
-              <Sparkles className="size-3.5" /> In Search Of · Campus Requests
-            </span>
-            <h1 className="mt-1.5 font-display text-4xl font-normal tracking-tight text-foreground sm:text-5xl">
-              ISO Wishboard
-            </h1>
-            <p className="mt-2 max-w-lg text-sm text-muted-foreground">
-              Can't find it in the marketplace? Ask campus. Got what someone needs? Help out on
-              WhatsApp.
-            </p>
-            {urgentCount > 0 && (
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-urgent/30 bg-urgent/10 px-3 py-1 font-mono text-xs font-medium tabular-nums text-urgent">
-                <Flame className="size-3.5" /> {urgentCount} urgent{" "}
-                {urgentCount === 1 ? "request" : "requests"} today
-              </p>
-            )}
-          </div>
-          <IsoFormDialog trigger={postBtn} />
-        </div>
-      </section>
+      <PageHeader
+        eyebrow="In Search Of · Campus Requests"
+        title="ISO Wishboard"
+        subtitle="Can't find it in the marketplace? Ask campus or help out on WhatsApp."
+        action={<IsoFormDialog trigger={postBtn} />}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
