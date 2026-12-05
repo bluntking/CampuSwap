@@ -471,6 +471,38 @@
   }
 }
 
+@keyframes curtainUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes curtainFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ruleSweep {
+  0% {
+    transform: translateX(-100%) scaleX(0.4);
+  }
+  50% {
+    transform: translateX(0%) scaleX(0.75);
+  }
+  100% {
+    transform: translateX(100%) scaleX(0.4);
+  }
+}
+
 html.vt-page-swap .vt-app-header {
   view-transition-name: app-header;
 }
