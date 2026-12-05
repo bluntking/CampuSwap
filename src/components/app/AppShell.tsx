@@ -182,10 +182,10 @@ export function AppShell() {
             />
             <DropdownMenu>
               <DropdownMenuTrigger
-                className="hidden rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:block"
+                className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="Account menu"
               >
-                <Avatar className="size-10 border border-border transition-colors hover:border-primary">
+                <Avatar className="size-9 border border-border transition-colors hover:border-primary md:size-10">
                   {me.user.avatar && (
                     <AvatarImage src={me.user.avatar} alt="" referrerPolicy="no-referrer" />
                   )}
@@ -265,7 +265,7 @@ export function AppShell() {
         </div>
       </main>
 
-      <MobileNav staff={staff} admin={admin} />
+      <MobileNav />
       <MobilePostFab onOpenIso={() => setIsoOpen(true)} onOpenLostFound={() => setLfOpen(true)} />
       <IsoFormDialog open={isoOpen} onOpenChange={setIsoOpen} />
       <LostFoundFormDialog open={lfOpen} onOpenChange={setLfOpen} />
@@ -339,9 +339,9 @@ function MobilePostFab({
   );
 }
 
-function MobileNav({ staff, admin }: { staff: boolean; admin: boolean }) {
+function MobileNav() {
   const item =
-    "flex min-w-[60px] flex-1 shrink-0 flex-col items-center justify-center gap-1 whitespace-nowrap px-1 py-2 text-[11px] font-medium leading-none text-muted-foreground transition-colors";
+    "flex min-h-[44px] flex-col items-center justify-center gap-1 whitespace-nowrap px-1 py-2 text-[11px] font-medium leading-none text-muted-foreground transition-colors";
   const active = { className: "text-primary font-semibold" };
 
   return (
@@ -349,7 +349,7 @@ function MobileNav({ staff, admin }: { staff: boolean; admin: boolean }) {
       className="vt-app-mobile-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-safe backdrop-blur-md md:hidden"
       aria-label="Main"
     >
-      <div className="mx-auto flex h-16 max-w-lg items-stretch overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mx-auto grid h-16 max-w-lg grid-cols-4 items-stretch px-2">
         <Link to="/market" className={item} activeProps={active}>
           <Store className="size-5" />
           Market
@@ -366,22 +366,6 @@ function MobileNav({ staff, admin }: { staff: boolean; admin: boolean }) {
           <LayoutList className="size-5" />
           My Posts
         </Link>
-        <Link to="/profile" className={item} activeProps={active}>
-          <UserRound className="size-5" />
-          Profile
-        </Link>
-        {staff && (
-          <Link to="/moderation" className={item} activeProps={active}>
-            <ShieldCheck className="size-5" />
-            Mod
-          </Link>
-        )}
-        {admin && (
-          <Link to="/admin" className={item} activeProps={active}>
-            <BarChart3 className="size-5" />
-            Admin
-          </Link>
-        )}
       </div>
     </nav>
   );
