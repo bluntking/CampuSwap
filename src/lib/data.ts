@@ -2,13 +2,92 @@ import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { getStaleCutoffIso, type QuickFilter, type SortKey, type Urgency } from "@/lib/campus";
+import {
+  getLostFoundCutoffIso,
+  getStaleCutoffIso,
+  type LostFoundKind,
+  type QuickFilter,
+  type SortKey,
+  type Urgency,
+} from "@/lib/campus";
 
 export type Listing = Database["public"]["Tables"]["listings"]["Row"];
 export type IsoRequest = Database["public"]["Tables"]["iso_requests"]["Row"];
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type Category = Database["public"]["Tables"]["categories"]["Row"];
 export type AppRole = Database["public"]["Enums"]["app_role"];
+
+export interface LostFoundPost {
+  id: string;
+  user_id: string;
+  poster_name: string;
+  poster_batch: string;
+  kind: LostFoundKind;
+  title: string;
+  description: string;
+  location: string;
+  happened_at: string | null;
+  whatsapp: string;
+  images: string[];
+  status: "open" | "resolved" | "removed";
+  removed_reason: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LostFoundInsert {
+  user_id: string;
+  kind: LostFoundKind;
+  title: string;
+  description?: string;
+  location?: string;
+  happened_at?: string | null;
+  whatsapp: string;
+  images?: string[];
+}
+
+export interface LostFoundUpdate {
+  kind?: LostFoundKind;
+  title?: string;
+  description?: string;
+  location?: string;
+  happened_at?: string | null;
+  whatsapp?: string;
+  images?: string[];
+  status?: "open" | "resolved" | "removed";
+  removed_reason?: string | null;
+}
+
+export interface LostFoundQueryResult<T> {
+  data: T | null;
+  error: { message: string } | null;
+  count?: number | null;
+}
+
+export interface LostFoundSelectBuilder {
+  eq: (col: string, val: string) => LostFoundSelectBuilder;
+  gte: (col: string, val: string) => LostFoundSelectBuilder;
+  or: (filters: string) => LostFoundSelectBuilder;
+  order: (col: string, opts: { ascending: boolean }) => LostFoundSelectBuilder;
+  limit: (n: number) => Promise<LostFoundQueryResult<LostFoundPost[]>>;
+  range: (from: number, to: number) => Promise<LostFoundQueryResult<LostFoundPost[]>>;
+  then: Promise<LostFoundQueryResult<LostFoundPost[]>>["then"];
+}
+
+export interface LostFoundTableClient {
+  select: (cols: string, opts?: { count?: "exact" }) => LostFoundSelectBuilder;
+  insert: (values: LostFoundInsert) => Promise<LostFoundQueryResult<null>>;
+  update: (values: LostFoundUpdate) => {
+    eq: (col: string, val: string) => Promise<LostFoundQueryResult<null>>;
+  };
+  delete: () => {
+    eq: (col: string, val: string) => Promise<LostFoundQueryResult<null>>;
+  };
+}
+
+export const lostFoundFrom = () =>
+  supabase.from("lost_found_posts" as "listings") as unknown as LostFoundTableClient;
 
 export interface Me {
   user: { id: string; email: string; googleName: string; avatar: string | null };
@@ -79,6 +158,7 @@ export const settingsQuery = queryOptions({
 
 export const MARKET_PAGE_SIZE = 50;
 export const ISO_PAGE_SIZE = 50;
+export const LOST_FOUND_PAGE_SIZE = 50;
 export const ADMIN_USERS_PAGE_SIZE = 50;
 
 export function sanitizeSearchTerm(raw: string): string {
@@ -361,14 +441,78 @@ export const adminUsersInfiniteQuery = (search = "") => {
   });
 };
 
+export interface LostFoundBoardQueryParams {
+  query?: string;
+  kind?: LostFoundKind | null;
+}
+
+export const lostFoundBoardInfiniteQuery = (params: LostFoundBoardQueryParams = {}) => {
+  const cleanQuery = sanitizeSearchTerm(params.query ?? "");
+  const kind = params.kind ?? null;
+
+  return infiniteQueryOptions({
+    queryKey: ["lost-found", "board", cleanQuery, kind],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }): Promise<PaginatedResult<LostFoundPost>> => {
+      const from = pageParam * LOST_FOUND_PAGE_SIZE;
+      const to = from + LOST_FOUND_PAGE_SIZE - 1;
+      let req = lostFoundFrom()
+        .select("*", { count: "exact" })
+        .eq("status", "open")
+        .gte("updated_at", getLostFoundCutoffIso());
+
+      if (kind) req = req.eq("kind", kind);
+      if (cleanQuery) {
+        req = req.or(
+          `title.ilike.%${cleanQuery}%,description.ilike.%${cleanQuery}%,location.ilike.%${cleanQuery}%`,
+        );
+      }
+
+      const { data, error, count } = await req
+        .order("updated_at", { ascending: false })
+        .range(from, to);
+      if (error) throw new Error(error.message);
+      const items = (data ?? []) as LostFoundPost[];
+      return {
+        items,
+        totalCount: count ?? items.length,
+        nextPage: items.length === LOST_FOUND_PAGE_SIZE ? pageParam + 1 : undefined,
+      };
+    },
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+  });
+};
+
+export const myLostFoundQuery = (uid: string) =>
+  queryOptions({
+    queryKey: ["lost-found", "mine", uid],
+    queryFn: async (): Promise<LostFoundPost[]> =>
+      check(
+        await lostFoundFrom()
+          .select("*")
+          .eq("user_id", uid)
+          .order("created_at", { ascending: false }),
+      ) as LostFoundPost[],
+  });
+
+export const modLostFoundQuery = queryOptions({
+  queryKey: ["lost-found", "moderation"],
+  queryFn: async (): Promise<LostFoundPost[]> =>
+    check(
+      await lostFoundFrom().select("*").order("created_at", { ascending: false }).limit(1000),
+    ) as LostFoundPost[],
+});
+
 export function prefetchAppShellData(queryClient: QueryClient, uid: string) {
   void Promise.allSettled([
     queryClient.prefetchQuery(categoriesQuery),
     queryClient.prefetchQuery(settingsQuery),
     queryClient.prefetchInfiniteQuery(marketInfiniteQuery()),
     queryClient.prefetchInfiniteQuery(isoBoardInfiniteQuery()),
+    queryClient.prefetchInfiniteQuery(lostFoundBoardInfiniteQuery()),
     queryClient.prefetchQuery(myListingsQuery(uid)),
     queryClient.prefetchQuery(myIsoQuery(uid)),
+    queryClient.prefetchQuery(myLostFoundQuery(uid)),
   ]);
 }
 

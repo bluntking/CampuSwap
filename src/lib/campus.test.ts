@@ -7,11 +7,15 @@ import {
   formatINR,
   formatPhone,
   getStaleCutoffIso,
+  getLostFoundCutoffIso,
   isCampusEmail,
   isListingStale,
+  isLostFoundExpired,
   isoHelpMessage,
   isValidWhatsapp,
   listingMessage,
+  LOST_FOUND_EXPIRE_DAYS,
+  lostFoundContactMessage,
   normalizeWhatsapp,
   priceLabel,
   resolvePrice,
@@ -262,5 +266,31 @@ describe("ISO wishboard", () => {
       { urgency: "this_week" as const, created_at: "2026-11-04T00:00:00Z" },
     ]);
     expect(sorted.map((s) => s.urgency)).toEqual(["urgent_today", "this_week", "flexible"]);
+  });
+});
+
+describe("Lost & Found expiry and messaging", () => {
+  it("marks open posts older than 7 days as expired and ignores resolved posts", () => {
+    const now = Date.parse("2026-12-05T12:00:00Z");
+    const sixDaysAgo = new Date(now - 6 * 86_400_000).toISOString();
+    const eightDaysAgo = new Date(now - 8 * 86_400_000).toISOString();
+
+    expect(LOST_FOUND_EXPIRE_DAYS).toBe(7);
+    expect(isLostFoundExpired({ status: "open", created_at: sixDaysAgo }, now)).toBe(false);
+    expect(isLostFoundExpired({ status: "open", created_at: eightDaysAgo }, now)).toBe(true);
+    expect(
+      isLostFoundExpired({ status: "open", created_at: eightDaysAgo, updated_at: sixDaysAgo }, now),
+    ).toBe(false);
+    expect(isLostFoundExpired({ status: "resolved", created_at: eightDaysAgo }, now)).toBe(false);
+    expect(Date.parse(getLostFoundCutoffIso(now))).toBe(now - 7 * 86_400_000);
+  });
+
+  it("formats Lost & Found WhatsApp contact messages", () => {
+    expect(lostFoundContactMessage({ kind: "lost", title: "Blue Hydroflask" }, "Meera")).toContain(
+      'lost item post for "Blue Hydroflask"',
+    );
+    expect(lostFoundContactMessage({ kind: "found", title: "Room Keys" }, "Rohan")).toContain(
+      'found item post for "Room Keys"',
+    );
   });
 });

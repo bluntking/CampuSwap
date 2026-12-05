@@ -18,17 +18,22 @@ import {
   formatPhone,
   isoHelpMessage,
   listingMessage,
+  lostFoundContactMessage,
   type InquiryTemplate,
 } from "@/lib/campus";
-import { logInquiry, type IsoRequest, type Listing } from "@/lib/data";
+import { logInquiry, type IsoRequest, type Listing, type LostFoundPost } from "@/lib/data";
 
 type Props = {
   uid: string;
   senderName: string;
   trigger: ReactNode;
-} & ({ listing: Listing; iso?: never } | { iso: IsoRequest; listing?: never });
+} & (
+  | { listing: Listing; iso?: never; lostFound?: never }
+  | { iso: IsoRequest; listing?: never; lostFound?: never }
+  | { lostFound: LostFoundPost; listing?: never; iso?: never }
+);
 
-export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props) {
+export function ContactDialog({ uid, senderName, trigger, listing, iso, lostFound }: Props) {
   const [open, setOpen] = useState(false);
   const templates = listing
     ? INQUIRY_TEMPLATES.filter((t) =>
@@ -40,15 +45,20 @@ export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props)
   const [template, setTemplate] = useState<InquiryTemplate>(defaultTemplate);
   const [message, setMessage] = useState("");
 
-  const phone = listing ? listing.whatsapp : iso!.whatsapp;
-  const ownerName = listing ? listing.seller_name : iso!.requester_name;
-  const target = listing ? { listingId: listing.id } : { isoId: iso!.id };
+  const phone = listing ? listing.whatsapp : iso ? iso.whatsapp : lostFound!.whatsapp;
+  const ownerName = listing
+    ? listing.seller_name
+    : iso
+      ? iso.requester_name
+      : lostFound!.poster_name;
+  const target = listing ? { listingId: listing.id } : iso ? { isoId: iso.id } : null;
 
   useEffect(() => {
     if (!open) return;
     if (listing) setMessage(listingMessage(template, listing, senderName));
     else if (iso) setMessage(isoHelpMessage(iso, senderName));
-  }, [open, template, listing, iso, senderName]);
+    else if (lostFound) setMessage(lostFoundContactMessage(lostFound, senderName));
+  }, [open, template, listing, iso, lostFound, senderName]);
 
   async function copyPhone() {
     try {
@@ -57,7 +67,7 @@ export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props)
     } catch {
       toast.message(formatPhone(phone));
     }
-    logInquiry(uid, target, "copy_phone");
+    if (target) logInquiry(uid, target, "copy_phone");
   }
 
   return (
@@ -73,10 +83,12 @@ export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props)
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-serif text-2xl font-normal tracking-normal">
             <MessageCircle className="size-5 text-whatsapp" />
-            {listing ? "Chat on WhatsApp" : "Help out on WhatsApp"}
+            {listing ? "Chat on WhatsApp" : iso ? "Help out on WhatsApp" : "Message on WhatsApp"}
           </DialogTitle>
           <DialogDescription>
-            Message {ownerName} directly. Payments and hand-over happen between you two on campus.
+            {lostFound
+              ? `Message ${ownerName} directly to coordinate returning or claiming this item on campus.`
+              : `Message ${ownerName} directly. Payments and hand-over happen between you two on campus.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -125,7 +137,7 @@ export function ContactDialog({ uid, senderName, trigger, listing, iso }: Props)
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => {
-                logInquiry(uid, target, listing ? template : "help_out");
+                if (target) logInquiry(uid, target, listing ? template : "help_out");
                 setOpen(false);
               }}
             >

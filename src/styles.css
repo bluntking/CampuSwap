@@ -483,6 +483,10 @@ html.vt-page-swap .vt-app-mobile-nav {
   view-transition-name: app-mobile-nav;
 }
 
+html.vt-page-swap .vt-app-fab {
+  view-transition-name: app-fab;
+}
+
 html.vt-page-swap::view-transition-old(root),
 html.vt-page-swap::view-transition-new(root) {
   animation: none;
@@ -494,7 +498,8 @@ html.vt-page-swap::view-transition-new(root) {
 }
 
 ::view-transition-group(app-header),
-::view-transition-group(app-mobile-nav) {
+::view-transition-group(app-mobile-nav),
+::view-transition-group(app-fab) {
   z-index: 2;
   animation: none;
 }
@@ -502,7 +507,9 @@ html.vt-page-swap::view-transition-new(root) {
 ::view-transition-old(app-header),
 ::view-transition-new(app-header),
 ::view-transition-old(app-mobile-nav),
-::view-transition-new(app-mobile-nav) {
+::view-transition-new(app-mobile-nav),
+::view-transition-old(app-fab),
+::view-transition-new(app-fab) {
   animation: none;
 }
 

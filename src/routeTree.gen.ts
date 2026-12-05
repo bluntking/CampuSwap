@@ -15,6 +15,7 @@ import { Route as AccessDeniedRouteImport } from './routes/access-denied'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
+import { Route as AuthenticatedAppLostAndFoundRouteImport } from './routes/_authenticated/_app/lost-and-found'
 import { Route as AuthenticatedAppMarketRouteImport } from './routes/_authenticated/_app/market'
 import { Route as AuthenticatedAppModerationRouteImport } from './routes/_authenticated/_app/moderation'
 import { Route as AuthenticatedAppMyListingsRouteImport } from './routes/_authenticated/_app/my-listings'
@@ -51,6 +52,12 @@ const AuthenticatedAppAdminRoute = AuthenticatedAppAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppLostAndFoundRoute =
+  AuthenticatedAppLostAndFoundRouteImport.update({
+    id: '/lost-and-found',
+    path: '/lost-and-found',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppMarketRoute = AuthenticatedAppMarketRouteImport.update({
   id: '/market',
   path: '/market',
@@ -96,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/access-denied': typeof AccessDeniedRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin': typeof AuthenticatedAppAdminRoute
+  '/lost-and-found': typeof AuthenticatedAppLostAndFoundRoute
   '/market': typeof AuthenticatedAppMarketRoute
   '/moderation': typeof AuthenticatedAppModerationRoute
   '/my-listings': typeof AuthenticatedAppMyListingsRoute
@@ -109,6 +117,7 @@ export interface FileRoutesByTo {
   '/access-denied': typeof AccessDeniedRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin': typeof AuthenticatedAppAdminRoute
+  '/lost-and-found': typeof AuthenticatedAppLostAndFoundRoute
   '/market': typeof AuthenticatedAppMarketRoute
   '/moderation': typeof AuthenticatedAppModerationRoute
   '/my-listings': typeof AuthenticatedAppMyListingsRoute
@@ -125,6 +134,7 @@ export interface FileRoutesById {
   '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRoute
+  '/_authenticated/_app/lost-and-found': typeof AuthenticatedAppLostAndFoundRoute
   '/_authenticated/_app/market': typeof AuthenticatedAppMarketRoute
   '/_authenticated/_app/moderation': typeof AuthenticatedAppModerationRoute
   '/_authenticated/_app/my-listings': typeof AuthenticatedAppMyListingsRoute
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/access-denied'
     | '/onboarding'
     | '/admin'
+    | '/lost-and-found'
     | '/market'
     | '/moderation'
     | '/my-listings'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/access-denied'
     | '/onboarding'
     | '/admin'
+    | '/lost-and-found'
     | '/market'
     | '/moderation'
     | '/my-listings'
@@ -168,6 +180,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app'
     | '/_authenticated/onboarding'
     | '/_authenticated/_app/admin'
+    | '/_authenticated/_app/lost-and-found'
     | '/_authenticated/_app/market'
     | '/_authenticated/_app/moderation'
     | '/_authenticated/_app/my-listings'
@@ -227,6 +240,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAdminRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/_app/lost-and-found': {
+      id: '/_authenticated/_app/lost-and-found'
+      path: '/lost-and-found'
+      fullPath: '/lost-and-found'
+      preLoaderRoute: typeof AuthenticatedAppLostAndFoundRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/_app/market': {
       id: '/_authenticated/_app/market'
       path: '/market'
@@ -281,6 +301,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppAdminRoute: typeof AuthenticatedAppAdminRoute
+  AuthenticatedAppLostAndFoundRoute: typeof AuthenticatedAppLostAndFoundRoute
   AuthenticatedAppMarketRoute: typeof AuthenticatedAppMarketRoute
   AuthenticatedAppModerationRoute: typeof AuthenticatedAppModerationRoute
   AuthenticatedAppMyListingsRoute: typeof AuthenticatedAppMyListingsRoute
@@ -292,6 +313,7 @@ interface AuthenticatedAppRouteRouteChildren {
 
 const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppAdminRoute: AuthenticatedAppAdminRoute,
+  AuthenticatedAppLostAndFoundRoute: AuthenticatedAppLostAndFoundRoute,
   AuthenticatedAppMarketRoute: AuthenticatedAppMarketRoute,
   AuthenticatedAppModerationRoute: AuthenticatedAppModerationRoute,
   AuthenticatedAppMyListingsRoute: AuthenticatedAppMyListingsRoute,

@@ -20,7 +20,15 @@ import { Button } from "@/components/ui/button";
 import { DealBadge, StatusBadge, UrgencyBadge } from "@/components/app/Badges";
 import { EmptyState } from "@/components/app/EmptyState";
 import { DeleteConfirm } from "@/components/market/OwnerActions";
-import { errorMessage, isStaff, meQuery, modIsoQuery, modListingsQuery } from "@/lib/data";
+import {
+  errorMessage,
+  isStaff,
+  lostFoundFrom,
+  meQuery,
+  modIsoQuery,
+  modListingsQuery,
+  modLostFoundQuery,
+} from "@/lib/data";
 import { formatINR, formatPhone, priceLabel } from "@/lib/campus";
 import { removeListingPhotos } from "@/lib/images";
 
@@ -44,6 +52,7 @@ export const Route = createFileRoute("/_authenticated/_app/moderation")({
     Promise.all([
       context.queryClient.ensureQueryData(modListingsQuery),
       context.queryClient.ensureQueryData(modIsoQuery),
+      context.queryClient.ensureQueryData(modLostFoundQuery),
     ]),
   component: Moderation,
 });
@@ -52,6 +61,7 @@ function Moderation() {
   const qc = useQueryClient();
   const { data: listings } = useSuspenseQuery(modListingsQuery);
   const { data: isos } = useSuspenseQuery(modIsoQuery);
+  const { data: lostFound } = useSuspenseQuery(modLostFoundQuery);
   const [q, setQ] = useState("");
   const [removeTarget, setRemoveTarget] = useState<{ id: string; title: string } | null>(null);
   const [removeReason, setRemoveReason] = useState("Violates CampuSwap guidelines");
@@ -71,19 +81,33 @@ function Moderation() {
       ),
     [isos, s],
   );
+  const flf = useMemo(
+    () =>
+      lostFound.filter(
+        (p) =>
+          !s ||
+          `${p.title} ${p.description} ${p.location} ${p.poster_name}`.toLowerCase().includes(s),
+      ),
+    [lostFound, s],
+  );
 
   const moderate = useMutation({
     mutationFn: async (a: {
-      table: "listings" | "iso_requests";
+      table: "listings" | "iso_requests" | "lost_found_posts";
       id: string;
       action: "remove" | "restore" | "delete";
       reason?: string;
       images?: string[];
     }) => {
       if (a.action === "delete") {
-        const { error } = await supabase.from(a.table).delete().eq("id", a.id);
-        if (error) throw new Error(error.message);
-        if (a.images) await removeListingPhotos(a.images);
+        if (a.table === "lost_found_posts") {
+          const { error } = await lostFoundFrom().delete().eq("id", a.id);
+          if (error) throw new Error(error.message);
+        } else {
+          const { error } = await supabase.from(a.table).delete().eq("id", a.id);
+          if (error) throw new Error(error.message);
+        }
+        if (a.images?.length) await removeListingPhotos(a.images);
         return;
       }
       if (a.table === "listings") {
@@ -92,6 +116,11 @@ function Moderation() {
         const { error } = await supabase
           .from("listings")
           .update({ status: a.action === "remove" ? "removed" : "active", removed_reason: reason })
+          .eq("id", a.id);
+        if (error) throw new Error(error.message);
+      } else if (a.table === "lost_found_posts") {
+        const { error } = await lostFoundFrom()
+          .update({ status: a.action === "remove" ? "removed" : "open" })
           .eq("id", a.id);
         if (error) throw new Error(error.message);
       } else {
@@ -113,6 +142,7 @@ function Moderation() {
       if (a.action === "remove") setRemoveTarget(null);
       qc.invalidateQueries({ queryKey: ["listings"] });
       qc.invalidateQueries({ queryKey: ["iso"] });
+      qc.invalidateQueries({ queryKey: ["lost-found"] });
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
@@ -149,6 +179,12 @@ function Moderation() {
           </TabsTrigger>
           <TabsTrigger value="iso" className="rounded-md px-4 font-mono text-xs tabular-nums">
             ISO Requests ({isos.length})
+          </TabsTrigger>
+          <TabsTrigger
+            value="lost-found"
+            className="rounded-md px-4 font-mono text-xs tabular-nums"
+          >
+            Lost & Found ({lostFound.length})
           </TabsTrigger>
         </TabsList>
         <TabsContent value="listings" className="mt-5 space-y-2.5">
@@ -285,6 +321,78 @@ function Moderation() {
                     label="Delete"
                     onConfirm={() =>
                       moderate.mutate({ table: "iso_requests", id: r.id, action: "delete" })
+                    }
+                  />
+                </div>
+              </div>
+            ))
+          )}
+        </TabsContent>
+        <TabsContent value="lost-found" className="mt-5 space-y-2.5">
+          {flf.length === 0 ? (
+            <EmptyState
+              icon={ShieldCheck}
+              title="All clear"
+              description="No Lost & Found posts to review."
+            />
+          ) : (
+            flf.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 md:flex-row md:items-center"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="rounded-md border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {p.kind}
+                    </span>
+                    <StatusBadge status={p.status} />
+                  </div>
+                  <p className="mt-1.5 truncate font-display text-xl font-normal leading-snug">
+                    {p.title}
+                  </p>
+                  <p className="line-clamp-1 text-sm text-muted-foreground">
+                    {p.description || p.location || "No details"}
+                  </p>
+                  <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
+                    {p.poster_name} ({p.poster_batch}) · {formatPhone(p.whatsapp)} ·{" "}
+                    {format(new Date(p.created_at), "d MMM yyyy")}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  {p.status === "removed" ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={moderate.isPending}
+                      onClick={() =>
+                        moderate.mutate({ table: "lost_found_posts", id: p.id, action: "restore" })
+                      }
+                    >
+                      <RotateCcw /> Restore
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-destructive"
+                      disabled={moderate.isPending}
+                      onClick={() =>
+                        moderate.mutate({ table: "lost_found_posts", id: p.id, action: "remove" })
+                      }
+                    >
+                      <Ban /> Remove
+                    </Button>
+                  )}
+                  <DeleteConfirm
+                    label="Delete"
+                    onConfirm={() =>
+                      moderate.mutate({
+                        table: "lost_found_posts",
+                        id: p.id,
+                        action: "delete",
+                        images: p.images,
+                      })
                     }
                   />
                 </div>

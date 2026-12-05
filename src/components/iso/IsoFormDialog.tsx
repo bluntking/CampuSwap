@@ -29,13 +29,23 @@ import { cn } from "@/lib/utils";
 
 type IsoErrKey = "itemName" | "category" | "budget" | "whatsapp";
 
-export function IsoFormDialog({ trigger }: { trigger: ReactNode }) {
+export function IsoFormDialog({
+  trigger,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+}: {
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const me = useMe();
   const qc = useQueryClient();
   const { data: categories = [] } = useQuery(categoriesQuery);
   const { data: settings, isLoading: settingsLoading } = useQuery(settingsQuery);
   const paused = settings?.posting_paused === "true" && !isStaff(me);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = controlledOnOpenChange ?? setInternalOpen;
   const [itemName, setItemName] = useState("");
   const [category, setCategory] = useState("");
   const [urgency, setUrgency] = useState<Urgency>("this_week");
@@ -88,7 +98,7 @@ export function IsoFormDialog({ trigger }: { trigger: ReactNode }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="max-h-[92vh] max-w-lg overflow-y-auto rounded-3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display text-xl">

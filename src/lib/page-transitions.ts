@@ -3,6 +3,7 @@ export type PageTransitionDirection = "forward" | "backward";
 export const ROUTE_ORDER = [
   "/market",
   "/wishboard",
+  "/lost-and-found",
   "/my-listings",
   "/moderation",
   "/admin",

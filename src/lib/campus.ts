@@ -146,6 +146,34 @@ export function isoHelpMessage(
   return `Hi! I'm ${senderName} from Great Lakes (via CampuSwap). I saw your ISO request for "${iso.item_name}"${budget} — I think I can help out!`;
 }
 
+// ---------- Lost & Found ----------
+
+export type LostFoundKind = "lost" | "found";
+
+export const LOST_FOUND_EXPIRE_DAYS = 7;
+const LOST_FOUND_EXPIRE_MS = LOST_FOUND_EXPIRE_DAYS * 86_400_000;
+
+export function isLostFoundExpired(
+  post: { status: string; updated_at?: string | null; created_at: string },
+  nowMs = Date.now(),
+): boolean {
+  if (post.status !== "open") return false;
+  const lastTouchMs = Date.parse(post.updated_at ?? post.created_at);
+  return nowMs - lastTouchMs > LOST_FOUND_EXPIRE_MS;
+}
+
+export function getLostFoundCutoffIso(nowMs = Date.now()): string {
+  return new Date(nowMs - LOST_FOUND_EXPIRE_MS).toISOString();
+}
+
+export function lostFoundContactMessage(
+  post: { kind: LostFoundKind; title: string },
+  senderName: string,
+): string {
+  const label = post.kind === "lost" ? "lost" : "found";
+  return `Hi! I'm ${senderName} from Great Lakes (via CampuSwap). I saw your ${label} item post for "${post.title}".`;
+}
+
 // ---------- Marketplace filtering & staleness ----------
 
 export const STALE_LISTING_DAYS = 14;

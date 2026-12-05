@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Store,
   Sparkles,
+  SearchCheck,
   Plus,
   LayoutList,
   UserRound,
@@ -15,6 +16,8 @@ import {
 import { Logo } from "@/components/app/Logo";
 import { LogoutConfirmDialog } from "@/components/app/LogoutConfirmDialog";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
+import { IsoFormDialog } from "@/components/iso/IsoFormDialog";
+import { LostFoundFormDialog } from "@/components/lost-found/LostFoundFormDialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -44,7 +47,7 @@ export function initials(name: string) {
 }
 
 interface NavTab {
-  to: "/market" | "/wishboard" | "/my-listings" | "/moderation" | "/admin";
+  to: "/market" | "/wishboard" | "/lost-and-found" | "/my-listings" | "/moderation" | "/admin";
   label: string;
 }
 
@@ -53,6 +56,8 @@ export function AppShell() {
   const qc = useQueryClient();
   const pathname = useLocation({ select: (l) => l.pathname });
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [isoOpen, setIsoOpen] = useState(false);
+  const [lfOpen, setLfOpen] = useState(false);
   const { data: settings } = useQuery(settingsQuery);
   const notice = settings?.campus_notice?.trim();
   const staff = isStaff(me);
@@ -62,6 +67,7 @@ export function AppShell() {
     () => [
       { to: "/market", label: "Marketplace" },
       { to: "/wishboard", label: "ISO Board" },
+      { to: "/lost-and-found", label: "Lost & Found" },
       { to: "/my-listings", label: "My Listings" },
       ...(staff ? [{ to: "/moderation" as const, label: "Moderation" }] : []),
       ...(admin ? [{ to: "/admin" as const, label: "Admin" }] : []),
@@ -254,7 +260,54 @@ export function AppShell() {
       </main>
 
       <MobileNav staff={staff} admin={admin} />
+      <MobilePostFab onOpenIso={() => setIsoOpen(true)} onOpenLostFound={() => setLfOpen(true)} />
+      <IsoFormDialog open={isoOpen} onOpenChange={setIsoOpen} />
+      <LostFoundFormDialog open={lfOpen} onOpenChange={setLfOpen} />
       <LogoutConfirmDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
+    </div>
+  );
+}
+
+function MobilePostFab({
+  onOpenIso,
+  onOpenLostFound,
+}: {
+  onOpenIso: () => void;
+  onOpenLostFound: () => void;
+}) {
+  return (
+    <div className="vt-app-fab fixed bottom-20 right-4 z-40 md:hidden">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label="Create a post"
+            className="flex size-13 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform active:scale-95"
+          >
+            <Plus className="size-6" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" side="top" sideOffset={10} className="w-52">
+          <DropdownMenuLabel className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            Create a post
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild className="gap-2.5 py-2.5">
+            <Link to="/sell">
+              <Store className="size-4 text-primary" />
+              <span>Sell an item</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={onOpenIso} className="gap-2.5 py-2.5">
+            <Sparkles className="size-4 text-primary" />
+            <span>Post ISO request</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={onOpenLostFound} className="gap-2.5 py-2.5">
+            <SearchCheck className="size-4 text-primary" />
+            <span>Post Lost & Found</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }
@@ -278,15 +331,10 @@ function MobileNav({ staff, admin }: { staff: boolean; admin: boolean }) {
           <Sparkles className="size-5" />
           ISO Board
         </Link>
-        <div className="flex min-w-[64px] flex-1 shrink-0 items-center justify-center">
-          <Link
-            to="/sell"
-            aria-label="Post an item"
-            className="flex size-11 items-center justify-center rounded-[10px] bg-primary text-primary-foreground transition-transform active:scale-95"
-          >
-            <Plus className="size-5" />
-          </Link>
-        </div>
+        <Link to="/lost-and-found" className={item} activeProps={active}>
+          <SearchCheck className="size-5" />
+          Lost & Found
+        </Link>
         <Link to="/my-listings" className={item} activeProps={active}>
           <LayoutList className="size-5" />
           My Posts
