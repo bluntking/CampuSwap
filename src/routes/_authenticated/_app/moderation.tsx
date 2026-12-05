@@ -173,7 +173,7 @@ function Moderation() {
         </div>
       </div>
       <Tabs defaultValue="listings">
-        <TabsList className="h-10 rounded-lg border border-border bg-muted p-1">
+        <TabsList className="h-auto flex-wrap justify-start gap-1 rounded-lg border border-border bg-muted p-1">
           <TabsTrigger value="listings" className="rounded-md px-4 font-mono text-xs tabular-nums">
             Listings ({listings.length})
           </TabsTrigger>

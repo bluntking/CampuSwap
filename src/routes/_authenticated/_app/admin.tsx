@@ -93,7 +93,7 @@ function Admin() {
         </p>
       </div>
       <Tabs defaultValue="analytics">
-        <TabsList className="h-10 flex-wrap rounded-lg border border-border bg-muted p-1">
+        <TabsList className="h-auto flex-wrap justify-start gap-1 rounded-lg border border-border bg-muted p-1">
           <TabsTrigger value="analytics" className="rounded-md px-4 font-mono text-xs">
             Analytics
           </TabsTrigger>
