@@ -116,7 +116,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/92 backdrop-blur-md">
+      <header className="vt-app-header sticky top-0 z-40 border-b border-border bg-background/92 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3.5 px-4 py-2.5 md:grid md:grid-cols-[auto_1fr_auto] md:px-7">
           <Link to="/market" className="shrink-0" aria-label="CampuSwap home">
             <Logo />
@@ -241,10 +241,9 @@ export function AppShell() {
       <main className="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-6 md:px-7 md:pb-16">
         <div
           key={pathname}
-          style={supportsNativeViewTransition() ? { viewTransitionName: "app-page" } : undefined}
           className={
             supportsNativeViewTransition()
-              ? undefined
+              ? "vt-app-page"
               : dirRef.current === "backward"
                 ? "page-transition-view-backward"
                 : "page-transition-view-forward"
@@ -267,7 +266,7 @@ function MobileNav({ staff, admin }: { staff: boolean; admin: boolean }) {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-safe backdrop-blur-md md:hidden"
+      className="vt-app-mobile-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-safe backdrop-blur-md md:hidden"
       aria-label="Main"
     >
       <div className="mx-auto flex h-16 max-w-lg items-stretch overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

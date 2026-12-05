@@ -471,8 +471,38 @@
   }
 }
 
+html.vt-page-swap .vt-app-header {
+  view-transition-name: app-header;
+}
+
+html.vt-page-swap .vt-app-page {
+  view-transition-name: app-page;
+}
+
+html.vt-page-swap .vt-app-mobile-nav {
+  view-transition-name: app-mobile-nav;
+}
+
 html.vt-page-swap::view-transition-old(root),
 html.vt-page-swap::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(app-page) {
+  z-index: 1;
+  overflow: clip;
+}
+
+::view-transition-group(app-header),
+::view-transition-group(app-mobile-nav) {
+  z-index: 2;
+  animation: none;
+}
+
+::view-transition-old(app-header),
+::view-transition-new(app-header),
+::view-transition-old(app-mobile-nav),
+::view-transition-new(app-mobile-nav) {
   animation: none;
 }
 
