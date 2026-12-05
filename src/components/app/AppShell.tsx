@@ -6,6 +6,7 @@ import {
   Sparkles,
   SearchCheck,
   Plus,
+  ChevronDown,
   LayoutList,
   UserRound,
   ShieldCheck,
@@ -169,11 +170,16 @@ export function AppShell() {
 
           <div className="flex items-center justify-end gap-2">
             <ThemeToggle />
-            <Button asChild className="hidden md:inline-flex">
-              <Link to="/sell">
-                <Plus className="size-4" /> Post an item
-              </Link>
-            </Button>
+            <PostCreateMenu
+              onOpenIso={() => setIsoOpen(true)}
+              onOpenLostFound={() => setLfOpen(true)}
+              side="bottom"
+              trigger={
+                <Button className="hidden md:inline-flex">
+                  <Plus className="size-4" /> Post <ChevronDown className="size-3.5 opacity-75" />
+                </Button>
+              }
+            />
             <DropdownMenu>
               <DropdownMenuTrigger
                 className="hidden rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:block"
@@ -268,6 +274,44 @@ export function AppShell() {
   );
 }
 
+function PostCreateMenu({
+  trigger,
+  side,
+  onOpenIso,
+  onOpenLostFound,
+}: {
+  trigger: React.ReactNode;
+  side: "top" | "bottom";
+  onOpenIso: () => void;
+  onOpenLostFound: () => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent align="end" side={side} sideOffset={10} className="w-52">
+        <DropdownMenuLabel className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+          Create a post
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild className="gap-2.5 py-2.5">
+          <Link to="/sell">
+            <Store className="size-4 text-primary" />
+            <span>Sell an item</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={onOpenIso} className="gap-2.5 py-2.5">
+          <Sparkles className="size-4 text-primary" />
+          <span>Post ISO request</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={onOpenLostFound} className="gap-2.5 py-2.5">
+          <SearchCheck className="size-4 text-primary" />
+          <span>Post Lost & Found</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function MobilePostFab({
   onOpenIso,
   onOpenLostFound,
@@ -277,8 +321,11 @@ function MobilePostFab({
 }) {
   return (
     <div className="vt-app-fab fixed bottom-20 right-4 z-40 md:hidden">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <PostCreateMenu
+        side="top"
+        onOpenIso={onOpenIso}
+        onOpenLostFound={onOpenLostFound}
+        trigger={
           <button
             type="button"
             aria-label="Create a post"
@@ -286,35 +333,15 @@ function MobilePostFab({
           >
             <Plus className="size-6" />
           </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" side="top" sideOffset={10} className="w-52">
-          <DropdownMenuLabel className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-            Create a post
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem asChild className="gap-2.5 py-2.5">
-            <Link to="/sell">
-              <Store className="size-4 text-primary" />
-              <span>Sell an item</span>
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={onOpenIso} className="gap-2.5 py-2.5">
-            <Sparkles className="size-4 text-primary" />
-            <span>Post ISO request</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={onOpenLostFound} className="gap-2.5 py-2.5">
-            <SearchCheck className="size-4 text-primary" />
-            <span>Post Lost & Found</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        }
+      />
     </div>
   );
 }
 
 function MobileNav({ staff, admin }: { staff: boolean; admin: boolean }) {
   const item =
-    "flex min-w-[60px] flex-1 shrink-0 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-muted-foreground transition-colors";
+    "flex min-w-[60px] flex-1 shrink-0 flex-col items-center justify-center gap-1 whitespace-nowrap px-1 py-2 text-[11px] font-medium leading-none text-muted-foreground transition-colors";
   const active = { className: "text-primary font-semibold" };
 
   return (
@@ -333,7 +360,7 @@ function MobileNav({ staff, admin }: { staff: boolean; admin: boolean }) {
         </Link>
         <Link to="/lost-and-found" className={item} activeProps={active}>
           <SearchCheck className="size-5" />
-          Lost & Found
+          Lost/Found
         </Link>
         <Link to="/my-listings" className={item} activeProps={active}>
           <LayoutList className="size-5" />
